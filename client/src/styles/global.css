@@ -1,0 +1,52 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  line-height: 1.6;
+  font-size: var(--font-size-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+h1 { font-size: var(--font-size-heading); }
+h2 { font-size: var(--font-size-subheading); }
+
+a {
+  text-decoration: none;
+  color: var(--secondary-color);
+  transition: color 0.2s ease-in-out;
+}
+
+a:hover {
+  color: var(--primary-color);
+}
+
+ul, ol {
+  list-style: none;
+}
+
+button {
+  font-family: var(--font-family);
+  font-size: var(--font-size-button);
+}
+
+.caption {
+  font-size: var(--font-size-caption);
+  color: var(--muted-color);
+}
+.hover-lift { 
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+} 
+.hover-lift:hover { 
+  transform: translateY(-5px); 
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; 
+}

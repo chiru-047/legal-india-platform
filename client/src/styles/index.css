@@ -1,0 +1,221 @@
+@import './theme.css';
+@import './bootstrap-shim.css';
+@import './global.css';
+@import './components.css';
+@import '../components/Navbar.css';
+
+/* Dashboard Layout Overrides */
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.dashboard-body {
+  display: flex;
+  flex: 1;
+}
+
+.sidebar-placeholder {
+  width: 250px;
+  background-color: var(--white);
+  border-right: 1px solid var(--border-color);
+  padding: var(--spacing-lg);
+}
+
+.dashboard-content {
+  flex: 1;
+  padding: var(--spacing-xl);
+  background-color: var(--bg-color);
+}
+
+@media (max-width: 768px) {
+  .dashboard-body {
+    flex-direction: column;
+  }
+  .sidebar-placeholder {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+}
+
+/* =========================================
+   PREMIUM BOOTSTRAP OVERRIDES & GLOBALS
+   ========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body, .font-sans {
+  font-family: var(--font-family) !important;
+  color: var(--text-body);
+  background-color: var(--bg-color);
+}
+
+h1, h2, h3, h4, h5, h6, .card-title, .navbar-logo {
+  font-family: var(--font-family-heading) !important;
+  color: var(--text-dark);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Overriding Buttons */
+.btn {
+  border-radius: var(--border-radius-md) !important;
+  font-weight: 500 !important;
+  padding: 0.6rem 1.25rem !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  font-family: var(--font-family-heading);
+  cursor: pointer !important;
+}
+
+.btn-primary {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--white) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--secondary-color) !important;
+  border-color: var(--secondary-color) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.btn-outline-primary {
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--primary-color) !important;
+  color: var(--white) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* Overriding Cards */
+.card {
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--border-radius-md) !important;
+  background-color: var(--surface-color) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  overflow: hidden !important;
+}
+
+.card-header {
+  background-color: var(--surface-color) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  padding: var(--spacing-lg) var(--spacing-xl) !important;
+  font-family: var(--font-family-heading) !important;
+  font-weight: 600 !important;
+  font-size: 1.15rem !important;
+  color: var(--text-dark) !important;
+}
+
+.card-body {
+  padding: var(--spacing-xl) !important;
+}
+
+/* Overriding Inputs */
+.form-control, .form-select, .input-field, input[type="text"], input[type="email"], input[type="password"], textarea {
+  border-radius: var(--border-radius-sm) !important;
+  border: 1px solid var(--border-color) !important;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.95rem !important;
+  background-color: var(--surface-color) !important;
+  color: var(--text-dark) !important;
+  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+.form-control:focus, .form-select:focus, .input-field:focus, input:focus, textarea:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(180, 151, 90, 0.15) !important;
+  outline: none !important;
+}
+
+/* Overriding Tables */
+.table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+
+.table th {
+  text-transform: uppercase !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.05em !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  border-bottom: 2px solid var(--border-light) !important;
+  padding: 1rem 1.25rem !important;
+  background-color: var(--bg-color) !important;
+}
+
+.table td {
+  vertical-align: middle !important;
+  padding: 1.25rem !important;
+  border-bottom: 1px solid var(--border-light) !important;
+  color: var(--text-body) !important;
+}
+
+.table tr:hover td {
+  background-color: var(--bg-color) !important;
+}
+
+/* Badges */
+.badge {
+  padding: 0.35em 0.65em !important;
+  font-size: 0.75em !important;
+  font-weight: 600 !important;
+  border-radius: 9999px !important;
+  letter-spacing: 0.02em;
+}
+
+/* Utility overrides */
+.text-primary { color: var(--primary-color) !important; }
+.text-success { color: var(--success-color) !important; }
+.text-danger { color: var(--danger-color) !important; }
+.text-warning { color: var(--warning-color) !important; }
+.bg-primary { background-color: var(--primary-color) !important; }
+.bg-light { background-color: var(--bg-color) !important; }
+.bg-white { background-color: var(--surface-color) !important; color: var(--text-body) !important; }
+.table-light { background-color: var(--bg-color) !important; color: var(--text-body) !important; }
+.table-light th, .table-light td { background-color: var(--bg-color) !important; color: var(--text-muted) !important; }
+
+/* =========================================
+   ADVANCED ANIMATIONS & MICRO-INTERACTIONS
+   ========================================= */
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.dashboard-content > * {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.card {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, box-shadow;
+}
+
+.card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+

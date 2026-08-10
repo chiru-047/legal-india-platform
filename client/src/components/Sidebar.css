@@ -1,0 +1,106 @@
+/* Premium Sidebar Styling */
+.sidebar-container {
+  padding: var(--spacing-xl) 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sidebar-title {
+  padding: 0 var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted-color);
+}
+
+.sidebar-nav {
+  flex: 1;
+}
+
+.sidebar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: 0 var(--spacing-md);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-md) var(--spacing-lg);
+  color: var(--text-dark);
+  text-decoration: none;
+  border-radius: var(--border-radius-md);
+  font-weight: 500;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(37, 99, 235, 0.05);
+  color: var(--primary-color);
+  transform: translateX(4px);
+}
+
+.sidebar-link.active {
+  background-color: var(--primary-color);
+  color: var(--white);
+  box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.2);
+}
+
+.sidebar-icon {
+  margin-right: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  font-size: 1.25rem;
+}
+
+.sidebar-link.disabled {
+  color: var(--muted-color);
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.sidebar-link.disabled:hover {
+  transform: none;
+}
+
+.coming-soon-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  background: var(--warning-color);
+  color: var(--white);
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sidebar-footer {
+  padding: var(--spacing-xl);
+  border-top: 1px solid var(--border-color);
+  margin-top: auto;
+}
+
+.sidebar-logout {
+  width: 100%;
+  padding: var(--spacing-md);
+  background-color: transparent;
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
+  border-radius: var(--border-radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-logout:hover {
+  background-color: var(--danger-color);
+  color: var(--white);
+}

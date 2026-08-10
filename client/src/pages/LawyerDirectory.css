@@ -1,0 +1,95 @@
+.directory-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-md);
+  width: 100%;
+}
+
+.search-container {
+  margin-bottom: var(--spacing-xl);
+}
+
+.directory-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--spacing-xl);
+  align-items: start;
+}
+
+.sidebar-column {
+  position: sticky;
+  top: 20px;
+}
+
+.results-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  background: var(--white);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.results-count {
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.sort-container {
+  width: 200px;
+}
+
+.lawyer-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--spacing-xl) * 2) 0;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-top: calc(var(--spacing-xl) * 1.5);
+}
+
+.page-indicator {
+  font-weight: 500;
+  color: var(--muted-color);
+}
+
+@media (max-width: 992px) {
+  .directory-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar-column {
+    position: static;
+    margin-bottom: var(--spacing-lg);
+  }
+}
+
+@media (max-width: 600px) {
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+  
+  .sort-container {
+    width: 100%;
+  }
+}
