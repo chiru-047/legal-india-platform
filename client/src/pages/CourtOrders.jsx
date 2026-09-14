@@ -8,12 +8,13 @@ import SearchBar from '../components/SearchBar';
 import Select from '../components/Select';
 import CourtOrderViewer from '../components/CourtOrderViewer';
 import { useNotification } from '../context/NotificationContext';
-import { Upload, FileText, X } from 'lucide-react';
+import { Upload, FileText, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 const CourtOrders = () => {
   const [courtOrders, setCourtOrders] = useState([]);
   const [matters, setMatters] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [expandedOrderId, setExpandedOrderId] = useState(null);
   
   // Upload State
   const [uploadFile, setUploadFile] = useState(null);
@@ -83,7 +84,15 @@ const CourtOrders = () => {
 
   const handleDownloadSummary = async (orderId) => {
     try {
-      window.open((import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000') + `/api/court-orders/${orderId}/download-summary`, '_blank');
+      const blob = await api.get(`/court-orders/${orderId}/download-summary`, { responseType: 'blob' });
+      const fileURL = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = fileURL;
+      link.setAttribute('download', `CourtOrder_Summary_${orderId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(fileURL);
     } catch (err) {
       notifyError('Failed to initiate download');
     }
@@ -231,19 +240,57 @@ const CourtOrders = () => {
           description="You have no court orders matching your search. Go to a Legal Matter to upload one." 
         />
       ) : (
-        <div className="d-flex flex-column gap-5">
-          {courtOrders.map(order => (
-            <div key={order._id} className="bg-white p-4 rounded shadow-sm border">
-              <div className="mb-3">
-                <span className="badge bg-secondary mb-2">Matter ID: {order.legalMatterId}</span>
+        <div className="d-flex flex-column gap-3">
+          {courtOrders.map(order => {
+            const isExpanded = expandedOrderId === order._id;
+            return (
+              <div key={order._id} className="bg-white rounded shadow-sm border overflow-hidden">
+                {/* Accordion Header */}
+                <div 
+                  className="p-3 d-flex align-items-center justify-content-between text-dark" 
+                  style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
+                  onClick={() => setExpandedOrderId(isExpanded ? null : order._id)}
+                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f8f9fa'}
+                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                  <div className="d-flex align-items-center gap-3">
+                    <div className="bg-primary bg-opacity-10 text-primary p-2 rounded">
+                      <FileText size={20} />
+                    </div>
+                    <div>
+                      <h6 className="mb-1 text-primary fw-bold" style={{ fontSize: '1.05rem' }}>{order.originalFileName}</h6>
+                      <div className="d-flex gap-2 text-muted" style={{ fontSize: '0.85rem' }}>
+                        <span>Uploaded on {new Date(order.uploadDate || order.createdAt).toLocaleDateString()}</span>
+                        {order.legalMatterId && (
+                          <>
+                            <span>•</span>
+                            <span>Matter ID: {order.legalMatterId}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-2">
+                    {isExpanded ? <ChevronUp size={20} className="text-muted" /> : <ChevronDown size={20} className="text-muted" />}
+                  </div>
+                </div>
+
+                {/* Accordion Body */}
+                {isExpanded && (
+                  <div className="p-4 border-top bg-white">
+                    <CourtOrderViewer 
+                      order={order} 
+                      onDelete={(id) => {
+                        handleDelete(id);
+                        if (expandedOrderId === id) setExpandedOrderId(null);
+                      }}
+                      onDownload={handleDownloadSummary}
+                    />
+                  </div>
+                )}
               </div>
-              <CourtOrderViewer 
-                order={order} 
-                onDelete={handleDelete}
-                onDownload={handleDownloadSummary}
-              />
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -7,8 +7,41 @@ let model;
 
 if (apiKey) {
   genAI = new GoogleGenerativeAI(apiKey);
-  model = genAI.getGenerativeModel({ model: "gemini-3.5-flash" });
+  // model is no longer statically assigned, it will be handled by the fallback wrapper
 }
+
+const FALLBACK_MODELS = [
+  "gemini-3.5-flash",
+  "gemini-2.5-flash",
+  "gemini-2.5-pro",
+  "gemini-1.5-flash",
+  "gemini-1.5-pro"
+];
+
+/**
+ * Helper function to execute an operation with model fallbacks
+ */
+const executeWithFallback = async (operationCallback) => {
+  if (!genAI) throw new Error("API_KEY_MISSING");
+
+  let lastError;
+  for (const modelName of FALLBACK_MODELS) {
+    try {
+      const currentModel = genAI.getGenerativeModel({ model: modelName });
+      return await operationCallback(currentModel);
+    } catch (error) {
+      console.warn(`Model ${modelName} failed. Reason: ${error.message || error}`);
+      lastError = error;
+      
+      const errStr = String(error.message || error).toLowerCase();
+      // Only try the next model if it's a rate limit or quota issue
+      if (!errStr.includes("429") && !errStr.includes("503") && !errStr.includes("quota") && !errStr.includes("limit") && !errStr.includes("overloaded")) {
+        throw error; // For bad requests or auth errors, fail immediately
+      }
+    }
+  }
+  throw lastError; // If all models in the fallback array fail
+};
 
 const SYSTEM_INSTRUCTION = `
 You are the "Legal India AI Assistant," an educational legal guide for Indian citizens.
@@ -29,39 +62,41 @@ CRITICAL RULES:
  * @param {Array} history - Previous messages [{ role: 'user'|'model', parts: [{ text: '...' }] }]
  */
 exports.generateChatResponse = async (prompt, history = []) => {
-  if (!model) {
+  if (!genAI) {
     console.warn("⚠️ GEMINI_API_KEY is not configured. Returning mocked AI response.");
-    // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 1000));
     return "*(Demonstration Mode)* I am the Legal India AI Assistant. Because the API key is not configured in the server environment, I am providing a mocked response. \n\nHowever, in a real scenario, I would analyze your query: **'" + prompt.substring(0, 50) + "...'** and provide general educational guidance based on Indian law.";
   }
 
   try {
-    const chat = model.startChat({
-      history: [
-        {
-          role: "user",
-          parts: [{ text: "SYSTEM PROMPT: " + SYSTEM_INSTRUCTION }],
+    return await executeWithFallback(async (currentModel) => {
+      const chat = currentModel.startChat({
+        history: [
+          {
+            role: "user",
+            parts: [{ text: "SYSTEM PROMPT: " + SYSTEM_INSTRUCTION }],
+          },
+          {
+            role: "model",
+            parts: [{ text: "Understood. I am the Legal India AI Assistant and will follow these instructions strictly." }],
+          },
+          ...history
+        ],
+        generationConfig: {
+          maxOutputTokens: 4000,
         },
-        {
-          role: "model",
-          parts: [{ text: "Understood. I am the Legal India AI Assistant and will follow these instructions strictly." }],
-        },
-        ...history
-      ],
-      generationConfig: {
-        maxOutputTokens: 4000,
-      },
-    });
+      });
 
-    const result = await chat.sendMessage(prompt);
-    const response = await result.response;
-    return response.text();
+      const result = await chat.sendMessage(prompt);
+      const response = await result.response;
+      return response.text();
+    });
   } catch (error) {
     console.error("Gemini Chat Error:", error.message || error);
     
-    if (String(error.message || error).includes("429")) {
-      return "⚠️ **Rate Limit Exceeded**\n\nYou have reached the maximum number of daily requests for your Gemini API key (Free Tier limits). Please try again tomorrow, or upgrade your API tier in Google AI Studio.";
+    const errorStrLower = String(error.message || error).toLowerCase();
+    if (errorStrLower.includes("429") || errorStrLower.includes("quota") || errorStrLower.includes("limit") || errorStrLower.includes("resource exhausted")) {
+      return "⚠️ **Rate Limit Exceeded Across All Models**\n\nYou have reached the maximum number of daily requests for your Gemini API key. Please try again tomorrow when the quota resets, or upgrade your API tier in Google AI Studio.";
     }
 
     return "*(Demonstration Mode)* I am the Legal India AI Assistant. Your API key appears to be invalid or there was a network error. \n\nIn a real scenario, I would analyze your query and provide guidance based on Indian law.";
@@ -73,24 +108,10 @@ exports.generateChatResponse = async (prompt, history = []) => {
  * @param {string} filePath - Path to the PDF file
  */
 exports.explainDocument = async (filePath) => {
-  if (!model) {
+  if (!genAI) {
     console.warn("⚠️ GEMINI_API_KEY is not configured. Returning mocked document explanation.");
     await new Promise(resolve => setTimeout(resolve, 1500));
-    return `*(Demonstration Mode)*
-
-**1. Simple Summary**
-This appears to be a legal document related to your case. Because the AI is running in demonstration mode, no real analysis was performed.
-
-**2. Important Observations**
-- The document has been uploaded successfully for analysis.
-- Key entities and claims would normally be summarized here.
-
-**3. Key Dates/Deadlines**
-- No dates could be extracted in demo mode.
-
-**4. Next Procedural Steps**
-- Consult your assigned advocate for next steps.
-`;
+    return `*(Demonstration Mode)*\n\n**1. Simple Summary**\nBecause the API key is not configured, no real analysis was performed.`;
   }
 
   const prompt = `
@@ -106,58 +127,68 @@ Provide your response in Markdown format covering these exact sections:
 
   try {
     const fs = require('fs');
+    const path = require('path');
+    
+    const getMimeType = (f) => {
+      const ext = path.extname(f).toLowerCase();
+      if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
+      if (ext === '.png') return 'image/png';
+      if (ext === '.webp') return 'image/webp';
+      if (ext === '.heic') return 'image/heic';
+      if (ext === '.heif') return 'image/heif';
+      return 'application/pdf';
+    };
+
     const pdfData = fs.readFileSync(filePath).toString("base64");
     
     const filePart = {
       inlineData: {
         data: pdfData,
-        mimeType: "application/pdf"
+        mimeType: getMimeType(filePath)
       }
     };
 
-    const result = await model.generateContent([prompt, filePart]);
-    const response = await result.response;
-    return response.text();
+    return await executeWithFallback(async (currentModel) => {
+      const result = await currentModel.generateContent([prompt, filePart]);
+      const response = await result.response;
+      return response.text();
+    });
   } catch (error) {
     console.error("Gemini Doc Explainer Error:", error.message || error);
     
-    if (String(error.message || error).includes("429")) {
-      return `⚠️ **Rate Limit Exceeded**
-      
-You have reached your daily quota for the Gemini API. We are unable to process this document right now. Please wait until your quota resets tomorrow, or upgrade your Google AI Studio billing tier.`;
+    const errorStrLower = String(error.message || error).toLowerCase();
+    if (errorStrLower.includes("429") || errorStrLower.includes("quota") || errorStrLower.includes("limit") || errorStrLower.includes("resource exhausted")) {
+      return `⚠️ **Rate Limit Exceeded**\n\nYou have reached your daily quota across all fallback models. We are unable to process this document right now. Please try again tomorrow.`;
     }
 
-    return `*(Demonstration Mode)*
-
-**1. Simple Summary**
-This appears to be a legal document related to your case. Because the API key is invalid or there was an error, no real analysis was performed.
-
-**2. Important Observations**
-- The document has been uploaded successfully for analysis.
-- Key entities and claims would normally be summarized here.
-
-**3. Key Dates/Deadlines**
-- No dates could be extracted in demo mode.
-
-**4. Next Procedural Steps**
-- Consult your assigned advocate for next steps.
-`;
+    return `*(Demonstration Mode)*\n\n**1. Simple Summary**\nBecause the API key is invalid or there was an error, no real analysis was performed.`;
   }
 };
 
 /**
  * Execute a raw prompt directly (used by matter intelligence templates)
  * @param {string} prompt 
+ * @param {Array} inlineParts - Optional base64 inlineData objects for Gemini Vision OCR
  */
-exports.generateRawContent = async (prompt) => {
-  if (!model) {
+exports.generateRawContent = async (prompt, inlineParts = [], isJson = false) => {
+  if (!genAI) {
     console.warn("⚠️ GEMINI_API_KEY is not configured. Returning mocked raw content.");
     return "Mocked AI Response for internal intelligence generation.";
   }
   try {
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    return response.text();
+    return await executeWithFallback(async (currentModel) => {
+      // The prompt must be an object { text: prompt } when using the contents array format
+      const partsToGenerate = [{ text: prompt }, ...inlineParts];
+      const requestParams = {
+        contents: [{ role: 'user', parts: partsToGenerate }],
+      };
+      if (isJson) {
+        requestParams.generationConfig = { responseMimeType: "application/json" };
+      }
+      const result = await currentModel.generateContent(requestParams);
+      const response = await result.response;
+      return response.text();
+    });
   } catch (error) {
     console.error("Gemini Raw Prompt Error:", error.message || error);
     
@@ -166,7 +197,7 @@ exports.generateRawContent = async (prompt) => {
       return JSON.stringify({
         score: 50,
         rating: "Incomplete",
-        explanation: "AI analysis is currently unavailable because the API key is invalid. Please configure your API key.",
+        explanation: "AI analysis is currently unavailable because the API limits were reached.",
         categories: {
           documentation: "Poor",
           timeline: "Poor",
@@ -174,15 +205,15 @@ exports.generateRawContent = async (prompt) => {
           matterDetails: "Poor"
         },
         suggestedActions: [
-          { action: "Configure Gemini API Key in .env", link: "#" }
+          { action: "Try again later", link: "#" }
         ]
       });
     } else if (prompt.includes("Readiness Assessment")) {
       return JSON.stringify({
         currentStage: "Analysis unavailable due to API error.",
         generalReadiness: "Low",
-        missingInformation: ["API Key missing or invalid"],
-        recommendedNextSteps: ["Configure GEMINI_API_KEY"],
+        missingInformation: ["API limits reached"],
+        recommendedNextSteps: ["Wait for quota reset"],
         confidenceNote: "This is a fallback message."
       });
     } else if (prompt.includes("Evidence Completeness")) {
@@ -192,15 +223,16 @@ exports.generateRawContent = async (prompt) => {
         possibleMissingDocuments: ["AI offline"],
         missingTimelineInformation: ["AI offline"],
         missingCommunicationRecords: ["AI offline"],
-        suggestionsForBetterDocumentation: ["Fix API key to restore functionality."],
+        suggestionsForBetterDocumentation: ["Wait for quota reset."],
         disclaimer: "Fallback mode."
       });
     }
 
     const errorStr = String(error.message || error);
+    const errorStrLower = errorStr.toLowerCase();
     let userFriendlyError = errorStr;
-    if (errorStr.includes("429 Too Many Requests")) {
-      userFriendlyError = "Google AI Rate Limit Exceeded. Please try again in 1 minute.";
+    if (errorStrLower.includes("429") || errorStrLower.includes("quota") || errorStrLower.includes("limit") || errorStrLower.includes("resource exhausted")) {
+      userFriendlyError = "Google AI Rate Limit Exceeded. You have reached your daily quota. Please try again tomorrow.";
     } else {
       userFriendlyError = "API Error: " + errorStr.substring(0, 100) + "...";
     }
@@ -208,13 +240,14 @@ exports.generateRawContent = async (prompt) => {
     if (prompt.includes("roadmap")) {
       return JSON.stringify({
         roadmap: [
-          { stage: "Setup", description: "Configure API key for AI features to work." },
+          { stage: "System Overloaded", description: "All AI models have reached their rate limits." },
           { stage: "Error Info", description: userFriendlyError }
         ],
         disclaimer: "Fallback mode."
       });
     }
 
-    return JSON.stringify({ error: userFriendlyError });
+    // Default for AIInsightsPanel tabs which expect Markdown
+    return `⚠️ **AI Analysis Error**\n\n${userFriendlyError}\n\nPlease try regenerating the content later once the limits reset.`;
   }
 };

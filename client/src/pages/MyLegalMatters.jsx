@@ -11,6 +11,7 @@ import SearchBar from '../components/SearchBar';
 import Select from '../components/Select';
 import Modal from '../components/Modal';
 import Input from '../components/Input';
+import Textarea from '../components/Textarea';
 import { useForm } from 'react-hook-form';
 import { CASE_STATUSES, PRIORITIES } from '../constants/dashboard';
 import { CASE_TYPES } from '../constants/caseTypes';
@@ -56,6 +57,18 @@ const MyLegalMatters = () => {
       fetchCases();
     } catch (error) {
       notifyError(error.response?.data?.message || 'Failed to create legal matter');
+    }
+  };
+
+  const handleDeleteCase = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this legal matter? All associated documents, AI analyses, and court orders will be permanently deleted.')) return;
+    
+    try {
+      await api.delete(`/cases/${id}`);
+      notifySuccess('Legal Matter deleted successfully');
+      fetchCases();
+    } catch (error) {
+      notifyError(error.response?.data?.message || 'Failed to delete legal matter');
     }
   };
 
@@ -112,8 +125,8 @@ const MyLegalMatters = () => {
               {cases.map(c => (
                 <tr key={c._id}>
                   <td className="px-4 py-3">
-                    <strong className="d-block text-primary">{c.title}</strong>
-                    <span className="small text-muted">{c.courtName || 'Court not specified'}</span>
+                    <div className="d-block text-primary fw-bold mb-1">{c.title}</div>
+                    <div className="small text-muted">{c.courtName || 'Court not specified'}</div>
                   </td>
                   <td>
                     <div className="d-block">{c.caseType}</div>
@@ -130,9 +143,19 @@ const MyLegalMatters = () => {
                     {c.filingDate ? new Date(c.filingDate).toLocaleDateString() : 'Not filed'}
                   </td>
                   <td className="text-end px-4">
-                    <Link to={`/citizen/legal-matters/${c._id}`}>
-                      <Button size="sm" variant="outline">Manage</Button>
-                    </Link>
+                    <div className="d-flex justify-content-end gap-2">
+                      <Link to={`/citizen/legal-matters/${c._id}`}>
+                        <Button size="sm" variant="outline">Manage</Button>
+                      </Link>
+                      <Button 
+                        size="sm" 
+                        variant="danger" 
+                        onClick={() => handleDeleteCase(c._id)}
+                        title="Delete Matter"
+                      >
+                        🗑️
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -153,7 +176,7 @@ const MyLegalMatters = () => {
             error={errors.title?.message}
             {...register('title', { required: 'Title is required' })} 
           />
-          <Input 
+          <Textarea 
             label="Description *" 
             placeholder="Brief overview of the matter"
             error={errors.description?.message}

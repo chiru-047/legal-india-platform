@@ -101,7 +101,7 @@ exports.getHistory = async (req, res) => {
     } else {
       // Get a list of unique sessions (aggregate by sessionId, get first message)
       const sessions = await ChatHistory.aggregate([
-        { $match: { userId: req.user._id } }, // Note: aggregate needs actual ObjectId
+        { $match: { userId: req.user.id } }, // Note: aggregate needs actual ObjectId
         { $sort: { createdAt: 1 } },
         { 
           $group: { 

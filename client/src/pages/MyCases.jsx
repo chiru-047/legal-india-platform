@@ -21,6 +21,8 @@ const MyCases = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
+  const [filterPriority, setFilterPriority] = useState('');
+  const [filterHealth, setFilterHealth] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { notifySuccess, notifyError } = useNotification();
   
@@ -32,6 +34,8 @@ const MyCases = () => {
       const params = new URLSearchParams();
       if (searchTerm) params.append('search', searchTerm);
       if (filterStatus) params.append('status', filterStatus);
+      if (filterPriority) params.append('priority', filterPriority);
+      if (filterHealth) params.append('healthStatus', filterHealth);
 
       const res = await api.get(`/cases?${params.toString()}`);
       setCases(res.data);
@@ -41,7 +45,7 @@ const MyCases = () => {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, filterStatus, notifyError]);
+  }, [searchTerm, filterStatus, filterPriority, filterHealth, notifyError]);
 
   useEffect(() => {
     fetchCases();
@@ -81,6 +85,32 @@ const MyCases = () => {
               options={[
                 { value: '', label: 'All Statuses' },
                 ...CASE_STATUSES.map(s => ({ value: s, label: s }))
+              ]}
+            />
+          </div>
+          <div className="col-12 col-md-4">
+            <Select 
+              value={filterPriority}
+              onChange={(e) => setFilterPriority(e.target.value)}
+              options={[
+                { value: '', label: 'All Priorities' },
+                { value: 'LOW', label: 'Low' },
+                { value: 'MEDIUM', label: 'Medium' },
+                { value: 'HIGH', label: 'High' },
+                { value: 'CRITICAL', label: 'Critical' }
+              ]}
+            />
+          </div>
+          <div className="col-12 col-md-4">
+            <Select 
+              value={filterHealth}
+              onChange={(e) => setFilterHealth(e.target.value)}
+              options={[
+                { value: '', label: 'All Health Status' },
+                { value: 'ON_TRACK', label: 'On Track' },
+                { value: 'NEEDS_ATTENTION', label: 'Needs Attention' },
+                { value: 'AT_RISK', label: 'At Risk' },
+                { value: 'CRITICAL', label: 'Critical' }
               ]}
             />
           </div>

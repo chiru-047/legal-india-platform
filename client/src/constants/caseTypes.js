@@ -3,5 +3,7 @@ export const CASE_TYPES = {
   CRIMINAL: 'Criminal',
   FAMILY: 'Family',
   CORPORATE: 'Corporate',
-  PROPERTY: 'Property'
+  PROPERTY: 'Property',
+  CONSUMER: 'Consumer',
+  OTHER: 'Other'
 };

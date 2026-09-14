@@ -18,6 +18,13 @@ const lawyerWorkspaceRoutes = require('./routes/lawyerWorkspaceRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const intelligenceRoutes = require('./routes/intelligenceRoutes');
+const secureDocumentRoutes = require('./routes/secureDocumentRoutes');
+const hearingRoutes = require('./routes/hearingRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
+const searchRoutes = require('./routes/searchRoutes');
+const taskRoutes = require('./routes/taskRoutes');
+const documentRequestRoutes = require('./routes/documentRequestRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -39,7 +46,7 @@ app.use(cors()); // Allow cross-origin requests
 // Rate Limiting (100 requests per 15 mins)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, 
-  max: 100, 
+  max: 2000, 
   message: 'Too many requests from this IP, please try again in an hour!'
 });
 app.use('/api', limiter);
@@ -61,7 +68,17 @@ app.use('/api/legal-guidance', legalGuidanceRoutes);
 app.use('/api/lawyer', lawyerWorkspaceRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/reviews', reviewRoutes);
+const notificationRoutes = require('./routes/notificationRoutes');
+
 app.use('/api/admin', adminRoutes);
+app.use('/api/intelligence', intelligenceRoutes);
+app.use('/api/secure-documents', secureDocumentRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/hearings', hearingRoutes);
+app.use('/api/calendar', calendarRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/document-requests', documentRequestRoutes);
 
 // Base route for testing
 app.get('/', (req, res) => {

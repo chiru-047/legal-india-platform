@@ -25,6 +25,7 @@ const AppointmentDetail = () => {
   const [showAcceptForm, setShowAcceptForm] = useState(false);
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [showCompleteForm, setShowCompleteForm] = useState(false);
+  const [showCancelForm, setShowCancelForm] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
 
   // Form values
@@ -32,6 +33,7 @@ const AppointmentDetail = () => {
   const [confirmedTime, setConfirmedTime] = useState('');
   const [notes, setNotes] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
+  const [cancelReason, setCancelReason] = useState('');
   const [summary, setSummary] = useState('');
 
   const fetchAppointment = async () => {
@@ -58,7 +60,7 @@ const AppointmentDetail = () => {
       await api.put(`/appointments/${id}/${action}`, payload);
       notifySuccess(`Appointment ${action}ed successfully`);
       // Hide all forms
-      setShowAcceptForm(false); setShowRejectForm(false); setShowCompleteForm(false);
+      setShowAcceptForm(false); setShowRejectForm(false); setShowCompleteForm(false); setShowCancelForm(false);
       fetchAppointment();
     } catch (err) {
       notifyError(`Failed to ${action} appointment`);
@@ -147,8 +149,8 @@ const AppointmentDetail = () => {
              <Button variant="outline-primary" onClick={() => setShowReschedule(true)}>Request Reschedule</Button>
           )}
 
-          {!isLawyer && (appointment.status === 'Pending' || appointment.status === 'Accepted') && (
-            <Button variant="outline-danger" onClick={() => { if(window.confirm('Are you sure you want to cancel?')) handleAction('cancel'); }}>Cancel</Button>
+          {!isLawyer && (appointment.status === 'Pending' || appointment.status === 'Accepted') && !showCancelForm && (
+            <Button variant="outline-danger" onClick={() => setShowCancelForm(true)}>Cancel</Button>
           )}
 
           {!isLawyer && appointment.status === 'Completed' && (
@@ -211,6 +213,21 @@ const AppointmentDetail = () => {
             <div className="d-flex gap-2">
               <Button variant="success" onClick={() => handleAction('complete', { summary })}>Finalize</Button>
               <Button variant="secondary" onClick={() => setShowCompleteForm(false)}>Cancel</Button>
+            </div>
+          </div>
+        )}
+
+        {/* Citizen Cancel Form */}
+        {showCancelForm && (
+          <div className="mt-4 bg-light p-4 rounded border border-danger">
+            <h5 className="mb-3 text-danger">Cancel Appointment</h5>
+            <div className="mb-3">
+              <label className="form-label small">Reason for Cancellation (Visible to Lawyer)</label>
+              <textarea className="form-control" rows="2" value={cancelReason} onChange={e => setCancelReason(e.target.value)} required></textarea>
+            </div>
+            <div className="d-flex gap-2">
+              <Button variant="danger" onClick={() => handleAction('cancel', { reason: cancelReason })}>Confirm Cancellation</Button>
+              <Button variant="secondary" onClick={() => setShowCancelForm(false)}>Back</Button>
             </div>
           </div>
         )}

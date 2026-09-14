@@ -16,14 +16,21 @@ const caseSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Draft', 'Filed', 'In Progress', 'Hearing Scheduled', 'Awaiting Order', 'Closed'],
+    enum: ['Draft', 'Filed', 'Under Review', 'Hearing Scheduled', 'Hearing Completed', 'Order Awaited', 'Order Issued', 'Closed'],
     default: 'Draft'
   },
   priority: {
     type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+    enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+    default: 'MEDIUM'
   },
+  priorityScore: {
+    type: Number,
+    default: 0
+  },
+  priorityReasons: [{
+    type: String
+  }],
   filingDate: {
     type: Date
   },
@@ -50,11 +57,31 @@ const caseSchema = new mongoose.Schema({
   notes: {
     type: String
   },
+  tags: [{
+    type: String,
+    trim: true
+  }],
+  healthStatus: {
+    type: String,
+    enum: ['ON_TRACK', 'NEEDS_ATTENTION', 'AT_RISK', 'CRITICAL'],
+    default: 'ON_TRACK'
+  },
+  progressPercentage: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 100
+  },
   // AI Tracking Fields
   lastAiInteraction: { type: Date },
   lastAiSummary: { type: String },
   lastAiAnalysisDate: { type: Date },
-  aiConversationCount: { type: Number, default: 0 }
+  aiConversationCount: { type: Number, default: 0 },
+  deadlines: [{
+    title: { type: String, required: true },
+    date: { type: Date, required: true },
+    status: { type: String, enum: ['Pending', 'Completed', 'Overdue'], default: 'Pending' }
+  }]
 }, {
   timestamps: true
 });

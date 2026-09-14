@@ -104,3 +104,47 @@
   background-color: var(--danger-color);
   color: var(--white);
 }
+
+.sidebar-item.has-submenu {
+  display: flex;
+  flex-direction: column;
+}
+
+.submenu-toggle {
+  cursor: pointer;
+  user-select: none;
+}
+
+.submenu-toggle.active-parent {
+  background-color: rgba(37, 99, 235, 0.05);
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.submenu-icon {
+  margin-left: auto;
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+}
+
+.submenu-container {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-in-out;
+}
+
+.submenu-container.open {
+  max-height: 500px;
+}
+
+.submenu-list {
+  padding-left: 20px;
+  margin-top: 5px;
+  gap: 5px;
+}
+
+.submenu-list .sidebar-link {
+  padding: 8px 15px;
+  font-size: 0.9em;
+}
+

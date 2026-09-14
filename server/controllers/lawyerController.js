@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const LawyerAvailability = require('../models/LawyerAvailability');
 
 // @route   GET /api/lawyers
 // @desc    Get all verified lawyers with pagination, search, and filtering
@@ -179,6 +180,33 @@ exports.updateLawyerProfile = async (req, res) => {
     });
   } catch (error) {
     console.error(error.message);
+    res.status(500).send('Server Error');
+  }
+};
+
+exports.getAvailability = async (req, res) => {
+  try {
+    const availability = await LawyerAvailability.find({ lawyerId: req.user.id });
+    res.json({ success: true, data: availability });
+  } catch (error) {
+    res.status(500).send('Server Error');
+  }
+};
+
+exports.setAvailability = async (req, res) => {
+  try {
+    const { availability } = req.body;
+    // availability is an array of { dayOfWeek, startTime, endTime, isAvailable }
+    await LawyerAvailability.deleteMany({ lawyerId: req.user.id });
+    
+    const newAvailability = availability.map(a => ({
+      ...a,
+      lawyerId: req.user.id
+    }));
+    
+    await LawyerAvailability.insertMany(newAvailability);
+    res.json({ success: true, message: 'Availability updated' });
+  } catch (error) {
     res.status(500).send('Server Error');
   }
 };

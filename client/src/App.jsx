@@ -21,13 +21,16 @@ const About = React.lazy(() => import('./pages/About'));
 const Contact = React.lazy(() => import('./pages/Contact'));
 const CitizenDashboard = React.lazy(() => import('./pages/CitizenDashboard'));
 const CitizenAppointments = React.lazy(() => import('./pages/CitizenAppointments'));
+const Calendar = React.lazy(() => import('./pages/Calendar'));
 const AppointmentDetail = React.lazy(() => import('./pages/AppointmentDetail'));
+const GlobalSearch = React.lazy(() => import('./pages/GlobalSearch'));
 const MyLegalMatters = React.lazy(() => import('./pages/MyLegalMatters'));
 const LegalMatterDetail = React.lazy(() => import('./pages/LegalMatterDetail'));
 const CourtOrders = React.lazy(() => import('./pages/CourtOrders'));
 const Documents = React.lazy(() => import('./pages/Documents'));
 const AIAssistant = React.lazy(() => import('./pages/AIAssistant'));
 const DocumentExplanation = React.lazy(() => import('./pages/DocumentExplanation'));
+const LegalResearch = React.lazy(() => import('./pages/LegalResearch'));
 const LawyerDashboard = React.lazy(() => import('./pages/LawyerDashboard'));
 const ClientDirectory = React.lazy(() => import('./pages/ClientDirectory'));
 const ClientDetail = React.lazy(() => import('./pages/ClientDetail'));
@@ -40,6 +43,8 @@ const LawyerDetail = React.lazy(() => import('./pages/LawyerDetail'));
 const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
 const LawyerVerification = React.lazy(() => import('./pages/LawyerVerification'));
 const ReviewModeration = React.lazy(() => import('./pages/ReviewModeration'));
+const SavedLawyers = React.lazy(() => import('./pages/SavedLawyers'));
+const AccountSecurity = React.lazy(() => import('./pages/AccountSecurity'));
 const Profile = React.lazy(() => import('./pages/Profile'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
@@ -96,7 +101,9 @@ function App() {
                   }
                 >
                   <Route index element={<CitizenDashboard />} />
+                  <Route path="calendar" element={<Calendar />} />
                   <Route path="appointments" element={<CitizenAppointments />} />
+                  <Route path="search" element={<GlobalSearch />} />
                   <Route path="appointments/:id" element={<AppointmentDetail />} />
                   <Route path="legal-matters" element={<MyLegalMatters />} />
                   <Route path="legal-matters/:id" element={<LegalMatterDetail />} />
@@ -104,7 +111,10 @@ function App() {
                   <Route path="documents" element={<Documents />} />
                   <Route path="ai-assistant" element={<AIAssistant />} />
                   <Route path="ai-explain" element={<DocumentExplanation />} />
+                  <Route path="research" element={<LegalResearch />} />
                   <Route path="profile" element={<Profile />} />
+                  <Route path="saved-lawyers" element={<SavedLawyers />} />
+                  <Route path="security" element={<AccountSecurity />} />
                 </Route>
 
                 {/* Lawyer Routes */}
@@ -126,11 +136,14 @@ function App() {
                   }
                 >
                   <Route index element={<LawyerDashboard />} />
+                  <Route path="calendar" element={<Calendar />} />
                   <Route path="appointments" element={<LawyerAppointments />} />
+                  <Route path="search" element={<GlobalSearch />} />
                   <Route path="appointments/:id" element={<AppointmentDetail />} />
                   <Route path="clients" element={<ClientDirectory />} />
                   <Route path="clients/:id" element={<ClientDetail />} />
                   <Route path="matters" element={<AssignedMatters />} />
+                  <Route path="matters/:id" element={<LegalMatterDetail />} />
                   <Route path="profile" element={<LawyerProfile />} />
                 </Route>
                 {/* Admin Routes */}

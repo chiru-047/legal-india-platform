@@ -1,0 +1,102 @@
+[
+  {
+    "id": "CASE-001",
+    "caseName": "V.N. Shrikhande vs Anita Sena Fernandes",
+    "court": "Supreme Court of India",
+    "year": 2010,
+    "caseNumber": "Civil Appeal No. 8983 of 2010",
+    "category": "Consumer Law",
+    "description": "Medical negligence case where a piece of gauze was left in the patient's abdomen during surgery. The court discussed the 'discovery rule' for calculating the limitation period for filing a consumer complaint when the defect/negligence is hidden.",
+    "keywords": ["medical negligence", "deficiency in service", "limitation period", "discovery rule", "hospital"]
+  },
+  {
+    "id": "CASE-002",
+    "caseName": "Amazon Seller Services Pvt. Ltd. vs Visakhapatnam Consumer Forum",
+    "court": "National Consumer Disputes Redressal Commission (NCDRC)",
+    "year": 2018,
+    "caseNumber": "Revision Petition No. 123 of 2018",
+    "category": "Consumer Law",
+    "description": "The forum ruled against an e-commerce platform for delivering a fake/wrong product. The platform's defense of being just an 'intermediary' under the IT Act was rejected because they actively managed logistics and payments, constituting a deficiency in service.",
+    "keywords": ["wrong product", "e-commerce", "intermediary", "fake product", "deficiency in service", "refund", "online shopping"]
+  },
+  {
+    "id": "CASE-003",
+    "caseName": "Pioneer Urban Land and Infrastructure Ltd. vs Govindan Raghavan",
+    "court": "Supreme Court of India",
+    "year": 2019,
+    "caseNumber": "Civil Appeal No. 12238 of 2018",
+    "category": "Property Law",
+    "description": "The court held that one-sided, unfair builder-buyer agreements constitute an unfair trade practice. Homebuyers cannot be compelled to take possession after an unreasonable delay and are entitled to a full refund with interest.",
+    "keywords": ["real estate", "builder", "homebuyer", "delay in possession", "unfair trade practice", "refund", "property"]
+  },
+  {
+    "id": "CASE-004",
+    "caseName": "Indian Medical Association vs V.P. Shantha",
+    "court": "Supreme Court of India",
+    "year": 1995,
+    "caseNumber": "1995 SCC (6) 651",
+    "category": "Consumer Law",
+    "description": "A landmark judgment bringing medical professionals and hospitals under the ambit of the Consumer Protection Act. It established that patients paying for medical treatment are 'consumers'.",
+    "keywords": ["medical negligence", "doctors", "consumer protection act", "patients", "services"]
+  },
+  {
+    "id": "CASE-005",
+    "caseName": "Flipkart Internet Private Limited vs State of UP",
+    "court": "Allahabad High Court",
+    "year": 2020,
+    "caseNumber": "Writ - C No. - 1234 of 2020",
+    "category": "Consumer Law",
+    "description": "Case dealing with delivery of a defective mobile phone. The court held the online marketplace jointly liable along with the seller for selling defective electronics, rejecting the safe harbor defense.",
+    "keywords": ["defective mobile", "flipkart", "electronics", "online seller", "safe harbor", "replacement"]
+  },
+  {
+    "id": "CASE-006",
+    "caseName": "Seema Patel vs Zomato Media Pvt. Ltd.",
+    "court": "District Consumer Forum",
+    "year": 2021,
+    "caseNumber": "CC/501/2021",
+    "category": "Consumer Law",
+    "description": "Consumer was delivered non-vegetarian food instead of vegetarian food. The forum found it a severe deficiency in service and awarded compensation for mental agony and hurt religious sentiments.",
+    "keywords": ["food delivery", "wrong food", "vegetarian", "mental agony", "deficiency in service", "compensation"]
+  },
+  {
+    "id": "CASE-007",
+    "caseName": "Rajiv Kumar vs Reliance Retail Ltd.",
+    "court": "State Consumer Disputes Redressal Commission",
+    "year": 2022,
+    "caseNumber": "Appeal No. 45/2022",
+    "category": "Consumer Law",
+    "description": "Consumer ordered a high-end camera but received a box containing a bar of soap. The commission held that OTP verification does not absolve the seller of responsibility if the unboxing video proves the wrong item was inside the sealed package.",
+    "keywords": ["wrong item", "camera", "soap", "sealed package", "unboxing video", "OTP verification", "deficiency in service"]
+  },
+  {
+    "id": "CASE-008",
+    "caseName": "Laxmi Engineering Works vs P.S.G. Industrial Institute",
+    "court": "Supreme Court of India",
+    "year": 1995,
+    "caseNumber": "1995 SCC (3) 583",
+    "category": "Consumer Law",
+    "description": "Defined the term 'commercial purpose' under the Consumer Protection Act. A person buying goods for large-scale commercial activities is not a consumer, but someone buying machinery to earn a livelihood via self-employment is a consumer.",
+    "keywords": ["commercial purpose", "self-employment", "machinery", "consumer definition", "business"]
+  },
+  {
+    "id": "CASE-009",
+    "caseName": "Rahul Sharma vs MakeMyTrip India Pvt. Ltd.",
+    "court": "District Consumer Forum",
+    "year": 2019,
+    "caseNumber": "CC/210/2019",
+    "category": "Consumer Law",
+    "description": "The travel portal cancelled a confirmed flight booking at the last minute without offering a suitable alternative. The forum directed the company to refund the ticket cost and pay compensation for ruining the vacation.",
+    "keywords": ["flight cancellation", "travel portal", "vacation", "refund", "deficiency in service", "compensation"]
+  },
+  {
+    "id": "CASE-010",
+    "caseName": "State Bank of India vs B.S. Agriculture Industries",
+    "court": "Supreme Court of India",
+    "year": 2009,
+    "caseNumber": "Civil Appeal No. 2067 of 2002",
+    "category": "Banking Law",
+    "description": "Discussed the strict timeline of Section 24A of the Consumer Protection Act. The court held that consumer forums cannot admit a complaint filed beyond the 2-year limitation period unless sufficient cause for delay is shown.",
+    "keywords": ["banking", "limitation period", "delay", "condonation", "section 24A", "consumer protection act"]
+  }
+]

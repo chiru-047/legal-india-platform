@@ -16,4 +16,8 @@ router.route('/')
 router.route('/:id')
   .delete(documentController.deleteDocument);
 
+router.post('/:id/versions', documentUploadMiddleware.single('documentFile'), documentController.uploadVersion);
+
+router.get('/:id/download', documentController.downloadDocument);
+
 module.exports = router;

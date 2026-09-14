@@ -19,34 +19,53 @@ const getMatterContext = async (matterId, userId) => {
 
   const documents = await Document.find({ caseId: matterId }).sort({ createdAt: -1 }).limit(3);
   let documentsText = "No documents uploaded.";
+  const inlinePdfParts = [];
 
   if (documents.length > 0) {
     documentsText = "";
     for (const doc of documents) {
-      if (doc.filePath.endsWith('.pdf')) {
-        try {
-          const absolutePath = path.join(__dirname, '..', doc.filePath);
-          if (fs.existsSync(absolutePath)) {
-            const text = await pdfService.extractTextFromPDF(absolutePath);
-            documentsText += `\n--- Document: ${doc.documentName} ---\n${text.substring(0, 5000)}\n`;
+      try {
+        const absolutePath = path.join(__dirname, '..', doc.filePath);
+        if (fs.existsSync(absolutePath)) {
+          const ext = path.extname(absolutePath).toLowerCase();
+          let mimeType = 'application/pdf';
+          if (ext === '.jpg' || ext === '.jpeg') mimeType = 'image/jpeg';
+          else if (ext === '.png') mimeType = 'image/png';
+          else if (ext === '.webp') mimeType = 'image/webp';
+          else if (ext === '.heic') mimeType = 'image/heic';
+          else if (ext === '.heif') mimeType = 'image/heif';
+
+          // Read file for visual OCR by Gemini
+          const fileData = fs.readFileSync(absolutePath).toString("base64");
+          inlinePdfParts.push({
+            inlineData: {
+              data: fileData,
+              mimeType: mimeType
+            }
+          });
+          
+          // Try to extract text locally as a fallback if it's a PDF
+          if (mimeType === 'application/pdf') {
+             const text = await pdfService.extractTextFromPDF(absolutePath);
+             documentsText += `\n--- Document: ${doc.documentName} ---\n${text.substring(0, 5000)}\n`;
+          } else {
+             documentsText += `\n--- Document: ${doc.documentName} (Image, passed to Gemini Vision) ---\n`;
           }
-        } catch (err) {
-          documentsText += `\n--- Document: ${doc.documentName} (Could not read text) ---\n`;
         }
-      } else {
-        documentsText += `\n--- Document: ${doc.documentName} (Image/Binary, text not extracted) ---\n`;
+      } catch (err) {
+        documentsText += `\n--- Document: ${doc.documentName} (Error reading file) ---\n`;
       }
     }
   }
 
-  return { matter, documentsText };
+  return { matter, documentsText, inlinePdfParts };
 };
 
 exports.generateSummary = async (matterId, userId) => {
-  const { matter, documentsText } = await getMatterContext(matterId, userId);
+  const { matter, documentsText, inlinePdfParts } = await getMatterContext(matterId, userId);
   const prompt = getMatterSummaryPrompt(matter, documentsText);
   
-  const response = await geminiService.generateRawContent(prompt);
+  const response = await geminiService.generateRawContent(prompt, inlinePdfParts);
   
   // Update DB tracking fields
   matter.lastAiInteraction = new Date();
@@ -58,10 +77,10 @@ exports.generateSummary = async (matterId, userId) => {
 };
 
 exports.analyzeEvidence = async (matterId, userId) => {
-  const { matter, documentsText } = await getMatterContext(matterId, userId);
+  const { matter, documentsText, inlinePdfParts } = await getMatterContext(matterId, userId);
   const prompt = getEvidenceAnalysisPrompt(matter, documentsText);
   
-  const response = await geminiService.generateRawContent(prompt);
+  const response = await geminiService.generateRawContent(prompt, inlinePdfParts);
   
   matter.lastAiInteraction = new Date();
   await matter.save();
@@ -70,10 +89,10 @@ exports.analyzeEvidence = async (matterId, userId) => {
 };
 
 exports.generateProcedureGuide = async (matterId, userId) => {
-  const { matter } = await getMatterContext(matterId, userId);
+  const { matter, inlinePdfParts } = await getMatterContext(matterId, userId);
   const prompt = getProcedureGuidePrompt(matter);
   
-  const response = await geminiService.generateRawContent(prompt);
+  const response = await geminiService.generateRawContent(prompt, inlinePdfParts);
   
   matter.lastAiInteraction = new Date();
   await matter.save();
@@ -82,10 +101,10 @@ exports.generateProcedureGuide = async (matterId, userId) => {
 };
 
 exports.suggestQuestions = async (matterId, userId) => {
-  const { matter, documentsText } = await getMatterContext(matterId, userId);
+  const { matter, documentsText, inlinePdfParts } = await getMatterContext(matterId, userId);
   const prompt = getQuestionSuggestionsPrompt(matter, documentsText);
   
-  const response = await geminiService.generateRawContent(prompt);
+  const response = await geminiService.generateRawContent(prompt, inlinePdfParts);
   
   matter.lastAiInteraction = new Date();
   await matter.save();

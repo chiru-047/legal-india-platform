@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Button from './Button';
 import Avatar from './Avatar';
+import NotificationCenter from './NotificationCenter';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -74,6 +75,9 @@ const Navbar = () => {
                   size="sm" 
                 />
                 <span className="navbar-username">{user.fullName}</span>
+              </li>
+              <li>
+                <NotificationCenter />
               </li>
               <li>
                 <Button variant="outline" size="sm" onClick={handleLogout}>Logout</Button>

@@ -52,6 +52,7 @@ const AppointmentModal = ({ lawyer, onClose }) => {
         ...formData
       });
       notifySuccess('Consultation request sent successfully!');
+      window.dispatchEvent(new Event('refresh_notifications'));
       onClose();
     } catch (error) {
       notifyError(error.response?.data?.message || 'Failed to request appointment');

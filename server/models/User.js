@@ -39,6 +39,20 @@ const userSchema = new mongoose.Schema({
   // Citizen Specific Fields
   address: { type: String, default: '' },
   dateOfBirth: { type: Date },
+  savedLawyers: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }],
+  dashboardPreferences: {
+    type: Object,
+    default: {
+      showHearings: true,
+      showDeadlines: true,
+      showTasks: true,
+      showHealth: true,
+      showNotifications: true
+    }
+  },
 
   // Lawyer Specific Fields
   barCouncilNumber: { type: String, default: '' },

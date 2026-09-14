@@ -30,9 +30,9 @@
 
 /* Main Content Area */
 .dashboard-content {
-  padding: calc(var(--spacing-xl) * 1.5) calc(var(--spacing-xl) * 2);
+  padding: var(--spacing-lg) var(--spacing-xl);
   width: 100%;
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
 }
 

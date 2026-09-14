@@ -1,10 +1,11 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 import classNames from 'classnames';
 
 const Modal = ({ isOpen, onClose, title, children, className = '' }) => {
   if (!isOpen) return null;
 
-  return (
+  return ReactDOM.createPortal(
     <div className="modal-overlay" onClick={onClose}>
       <div 
         className={classNames('modal-content', className)} 
@@ -18,7 +19,8 @@ const Modal = ({ isOpen, onClose, title, children, className = '' }) => {
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

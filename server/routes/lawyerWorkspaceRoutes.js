@@ -28,4 +28,10 @@ router.post('/legal-matters/:id/hearing-updates', lawyerWorkspaceController.crea
 // 6. Profile
 router.put('/profile', lawyerWorkspaceController.updateProfile);
 
+// 7. Workflow / Management
+router.get('/workload', lawyerWorkspaceController.getWorkload);
+router.route('/availability')
+  .get(lawyerWorkspaceController.getAvailability)
+  .post(lawyerWorkspaceController.setAvailability);
+
 module.exports = router;

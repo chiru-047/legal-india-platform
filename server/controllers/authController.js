@@ -132,3 +132,29 @@ exports.updateProfile = async (req, res) => {
     res.status(500).send('Server Error');
   }
 };
+
+exports.exportUserData = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findById(userId).select('-password');
+    const Case = require('../models/Case');
+    const Appointment = require('../models/Appointment');
+    const Document = require('../models/Document');
+    
+    const cases = await Case.find({ $or: [{ citizenOwner: userId }, { assignedLawyer: userId }] });
+    const appointments = await Appointment.find({ $or: [{ citizenId: userId }, { lawyerId: userId }] });
+    const documents = await Document.find({ uploadedBy: userId }).select('-fileUrl -fileKey');
+
+    const exportData = {
+      profile: user,
+      cases,
+      appointments,
+      documents
+    };
+
+    res.status(200).json({ success: true, data: exportData });
+  } catch (error) {
+    console.error('Export Error:', error);
+    res.status(500).json({ success: false, message: 'Server error generating export' });
+  }
+};

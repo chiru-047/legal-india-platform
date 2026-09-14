@@ -27,6 +27,7 @@ router.post('/logout', authController.logout);
 
 router.get('/profile', authMiddleware, authController.getProfile);
 router.get('/check-auth', authMiddleware, authController.getProfile); // Re-use getProfile to verify token
+router.get('/export', authMiddleware, authController.exportUserData);
 
 router.put('/profile', authMiddleware, uploadMiddleware.single('profilePicture'), authController.updateProfile);
 

@@ -24,6 +24,18 @@ const LawyerProfile = () => {
     consultationFee: ''
   });
 
+  const defaultAvailability = [
+    { dayOfWeek: 'Monday', startTime: '09:00', endTime: '17:00', isAvailable: true },
+    { dayOfWeek: 'Tuesday', startTime: '09:00', endTime: '17:00', isAvailable: true },
+    { dayOfWeek: 'Wednesday', startTime: '09:00', endTime: '17:00', isAvailable: true },
+    { dayOfWeek: 'Thursday', startTime: '09:00', endTime: '17:00', isAvailable: true },
+    { dayOfWeek: 'Friday', startTime: '09:00', endTime: '17:00', isAvailable: true },
+    { dayOfWeek: 'Saturday', startTime: '10:00', endTime: '14:00', isAvailable: false },
+    { dayOfWeek: 'Sunday', startTime: '10:00', endTime: '14:00', isAvailable: false }
+  ];
+
+  const [availability, setAvailability] = useState(defaultAvailability);
+
   useEffect(() => {
     // Fetch current user details
     const fetchProfile = async () => {
@@ -41,6 +53,16 @@ const LawyerProfile = () => {
           officeAddress: profile.officeAddress || '',
           consultationFee: profile.consultationFee || ''
         });
+
+        const availRes = await api.get('/lawyer/availability');
+        if (availRes.data.data && availRes.data.data.length > 0) {
+          // Merge with default to ensure all days exist
+          const merged = defaultAvailability.map(defDay => {
+            const found = availRes.data.data.find(a => a.dayOfWeek === defDay.dayOfWeek);
+            return found ? { ...defDay, ...found } : defDay;
+          });
+          setAvailability(merged);
+        }
       } catch (err) {
         notifyError('Failed to load profile');
       } finally {
@@ -68,6 +90,8 @@ const LawyerProfile = () => {
       };
 
       await api.put('/lawyer/profile', payload);
+      await api.put('/lawyer/availability', { availability });
+      
       notifySuccess('Profile updated successfully');
     } catch (err) {
       notifyError('Failed to update profile');
@@ -182,6 +206,58 @@ const LawyerProfile = () => {
               value={formData.officeAddress} 
               onChange={handleChange} 
             />
+          </div>
+
+          <hr className="my-5" />
+
+          <h4 className="mb-4">Working Hours & Availability</h4>
+          <div className="bg-light p-4 rounded mb-4">
+            {availability.map((day, idx) => (
+              <div key={day.dayOfWeek} className="row align-items-center mb-3">
+                <div className="col-md-3">
+                  <div className="form-check form-switch">
+                    <input 
+                      className="form-check-input" 
+                      type="checkbox" 
+                      checked={day.isAvailable} 
+                      onChange={(e) => {
+                        const newAvail = [...availability];
+                        newAvail[idx].isAvailable = e.target.checked;
+                        setAvailability(newAvail);
+                      }} 
+                    />
+                    <label className="form-check-label fw-bold">{day.dayOfWeek}</label>
+                  </div>
+                </div>
+                <div className="col-md-4">
+                  <input 
+                    type="time" 
+                    className="form-control form-control-sm" 
+                    value={day.startTime} 
+                    onChange={(e) => {
+                      const newAvail = [...availability];
+                      newAvail[idx].startTime = e.target.value;
+                      setAvailability(newAvail);
+                    }} 
+                    disabled={!day.isAvailable} 
+                  />
+                </div>
+                <div className="col-md-1 text-center">to</div>
+                <div className="col-md-4">
+                  <input 
+                    type="time" 
+                    className="form-control form-control-sm" 
+                    value={day.endTime} 
+                    onChange={(e) => {
+                      const newAvail = [...availability];
+                      newAvail[idx].endTime = e.target.value;
+                      setAvailability(newAvail);
+                    }} 
+                    disabled={!day.isAvailable} 
+                  />
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="d-flex justify-content-end">

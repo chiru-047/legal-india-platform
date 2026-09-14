@@ -19,6 +19,7 @@ const LawyerLayout = () => {
 
   const navItems = [
     { path: '', label: 'Dashboard', exact: true },
+    { path: '/calendar', label: 'Calendar', exact: false },
     { path: '/appointments', label: 'Consultations', exact: false },
     { path: '/clients', label: 'My Clients', exact: false },
     { path: '/matters', label: 'Assigned Matters', exact: false },

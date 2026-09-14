@@ -56,11 +56,11 @@ const RecommendedLawyers = ({ matterId }) => {
                 <div>
                   <h5 className="mb-0 text-dark">
                     {lawyer.fullName}
-                    {lawyer.lawyerProfile?.isVerified && (
+                    {lawyer.isVerified && (
                       <span className="ms-2 text-primary" title="Verified Advocate">✓</span>
                     )}
                   </h5>
-                  <span className="text-muted small">{lawyer.lawyerProfile?.city}</span>
+                  <span className="text-muted small">{lawyer.city}</span>
                 </div>
                 <Badge variant="success">Match Score: {lawyer.recommendationScore}</Badge>
               </div>
@@ -68,7 +68,7 @@ const RecommendedLawyers = ({ matterId }) => {
               <div className="mb-3">
                 <span className="d-block text-muted small mb-1">Practice Areas:</span>
                 <div className="d-flex flex-wrap gap-1">
-                  {lawyer.lawyerProfile?.practiceAreas?.map((area, idx) => (
+                  {lawyer.practiceAreas?.map((area, idx) => (
                     <Badge key={idx} variant="light">{area}</Badge>
                   ))}
                 </div>
@@ -77,11 +77,11 @@ const RecommendedLawyers = ({ matterId }) => {
               <div className="row mb-4">
                 <div className="col-6">
                   <span className="d-block text-muted small">Experience</span>
-                  <strong>{lawyer.lawyerProfile?.experienceYears || 0} Years</strong>
+                  <strong>{lawyer.yearsOfExperience || 0} Years</strong>
                 </div>
                 <div className="col-6">
                   <span className="d-block text-muted small">Consultation Fee</span>
-                  <strong>₹{lawyer.lawyerProfile?.consultationFee || 'N/A'}</strong>
+                  <strong>₹{lawyer.consultationFee || 'N/A'}</strong>
                 </div>
               </div>
 

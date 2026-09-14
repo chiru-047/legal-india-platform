@@ -12,10 +12,14 @@ const hearingUpdateSchema = new mongoose.Schema({
     required: true 
   },
   date: { type: Date, required: true },
+  time: { type: String }, // format HH:MM
   court: { type: String, required: true },
-  summary: { type: String, required: true },
+  summary: { type: String, required: true }, // Used as notes/summary
+  purpose: { type: String },
+  outcome: { type: String },
+  citizenVisibility: { type: Boolean, default: true },
   nextHearingDate: { type: Date },
-  status: { type: String, default: 'Scheduled' }, // e.g., Concluded, Adjourned, Scheduled
+  status: { type: String, enum: ['Scheduled', 'Completed', 'Adjourned', 'Cancelled', 'Missed'], default: 'Scheduled' },
   attachments: [{ type: String }] // Array of URLs or file paths
 }, { timestamps: true });
 

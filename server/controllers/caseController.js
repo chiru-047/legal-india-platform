@@ -1,5 +1,9 @@
 const Case = require('../models/Case');
 const Document = require('../models/Document');
+const caseWorkflowService = require('../services/caseWorkflowService');
+const caseExportService = require('../services/caseExportService');
+const AuditLog = require('../models/AuditLog');
+const CaseChecklistItem = require('../models/CaseChecklistItem');
 
 // @route   GET /api/cases
 // @desc    Get all cases for the logged-in citizen
@@ -16,7 +20,12 @@ exports.getCases = async (req, res) => {
       sort
     } = req.query;
 
-    let query = { citizenOwner: req.user.id };
+    let query = {};
+    if (req.user.role === 'lawyer') {
+      query.assignedLawyer = req.user.id;
+    } else {
+      query.citizenOwner = req.user.id;
+    }
 
     // Apply filters
     if (status) query.status = status;
@@ -74,7 +83,10 @@ exports.getCaseById = async (req, res) => {
       return res.status(404).json({ message: 'Case not found' });
     }
 
-    if (caseItem.citizenOwner.toString() !== req.user.id) {
+    if (req.user.role === 'citizen' && caseItem.citizenOwner.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Not authorized to view this case' });
+    }
+    if (req.user.role === 'lawyer' && (!caseItem.assignedLawyer || caseItem.assignedLawyer._id.toString() !== req.user.id)) {
       return res.status(403).json({ message: 'Not authorized to view this case' });
     }
 
@@ -128,12 +140,31 @@ exports.updateCase = async (req, res) => {
       return res.status(404).json({ message: 'Case not found' });
     }
 
-    if (caseItem.citizenOwner.toString() !== req.user.id) {
+    if (req.user.role === 'citizen' && caseItem.citizenOwner.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Not authorized to update this case' });
+    }
+    if (req.user.role === 'lawyer' && (!caseItem.assignedLawyer || caseItem.assignedLawyer.toString() !== req.user.id)) {
       return res.status(403).json({ message: 'Not authorized to update this case' });
     }
 
     // Only allow updating specific fields
-    const { title, description, caseType, priority, status, filingDate, hearingDate, courtName, city, assignedLawyer, notes } = req.body;
+    const { title, description, caseType, priority, filingDate, hearingDate, courtName, city, assignedLawyer, notes, deadlines, status } = req.body;
+
+    // Feature 6: Case Closure Workflow Validation
+    if (status === 'Closed' && caseItem.status !== 'Closed') {
+      const Task = require('../models/Task');
+      const DocumentRequest = require('../models/DocumentRequest');
+      
+      const incompleteTasks = await Task.countDocuments({ caseId: caseItem._id, status: { $ne: 'COMPLETED' } });
+      if (incompleteTasks > 0) {
+        return res.status(400).json({ message: 'Cannot close case: there are incomplete tasks.' });
+      }
+
+      const pendingRequests = await DocumentRequest.countDocuments({ caseId: caseItem._id, status: { $in: ['PENDING', 'OVERDUE'] } });
+      if (pendingRequests > 0) {
+        return res.status(400).json({ message: 'Cannot close case: there are pending document requests.' });
+      }
+    }
 
     if (title) caseItem.title = title;
     if (description) caseItem.description = description;
@@ -146,11 +177,13 @@ exports.updateCase = async (req, res) => {
     if (city) caseItem.city = city;
     if (assignedLawyer) caseItem.assignedLawyer = assignedLawyer;
     if (notes) caseItem.notes = notes;
+    if (deadlines) caseItem.deadlines = deadlines;
 
     caseItem = await caseItem.save();
     res.json({ success: true, data: caseItem });
   } catch (error) {
     console.error(error.message);
+    if (error.kind === 'ObjectId') return res.status(404).json({ message: 'Case not found' });
     res.status(500).send('Server Error');
   }
 };
@@ -170,8 +203,28 @@ exports.deleteCase = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to delete this case' });
     }
 
-    // Also delete associated documents
+    // Also delete associated documents and their files
+    const fs = require('fs');
+    const path = require('path');
+    
+    const documentsToDelete = await Document.find({ caseId: req.params.id });
+    for (const doc of documentsToDelete) {
+      const filePath = path.join(__dirname, '..', doc.filePath);
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
     await Document.deleteMany({ caseId: req.params.id });
+
+    const CourtOrder = require('../models/CourtOrder');
+    const courtOrdersToDelete = await CourtOrder.find({ legalMatterId: req.params.id });
+    for (const order of courtOrdersToDelete) {
+      const filePath = path.join(__dirname, '..', order.storedFilePath);
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+    await CourtOrder.deleteMany({ legalMatterId: req.params.id });
 
     // Use deleteOne() instead of remove() for newer mongoose versions
     await Case.deleteOne({ _id: req.params.id });
@@ -179,6 +232,94 @@ exports.deleteCase = async (req, res) => {
     res.json({ success: true, message: 'Case and associated documents removed' });
   } catch (error) {
     console.error(error.message);
+    if (error.kind === 'ObjectId') return res.status(404).json({ message: 'Case not found' });
     res.status(500).send('Server Error');
   }
+};
+
+
+
+exports.updateCaseStatus = async (req, res) => {
+    try {
+        const { status, details } = req.body;
+        const caseItem = await caseWorkflowService.transitionStatus(req.params.id, status, req.user.id, req.user.role, details);
+        res.json({ success: true, data: caseItem });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+exports.getCaseActivities = async (req, res) => {
+    try {
+        const activities = await AuditLog.find({ legalMatterId: req.params.id })
+            .populate('userId', 'fullName')
+            .sort({ createdAt: -1 });
+        res.json({ success: true, data: activities });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.getChecklist = async (req, res) => {
+    try {
+        const checklist = await CaseChecklistItem.find({ legalMatterId: req.params.id });
+        res.json({ success: true, data: checklist });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.addChecklistItem = async (req, res) => {
+    try {
+        const { title } = req.body;
+        const item = await CaseChecklistItem.create({
+            legalMatterId: req.params.id,
+            title
+        });
+        // Log activity
+        await caseWorkflowService.logActivity(req.params.id, req.user.id, req.user.role, 'CHECKLIST_UPDATED', `Added checklist item: ${title}`);
+        await caseWorkflowService.recalculatePriority(req.params.id);
+        res.status(201).json({ success: true, data: item });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.updateChecklistItem = async (req, res) => {
+    try {
+        const { isCompleted, linkedDocumentId } = req.body;
+        const item = await CaseChecklistItem.findByIdAndUpdate(
+            req.params.itemId,
+            { isCompleted, linkedDocumentId },
+            { new: true }
+        );
+        if (!item) return res.status(404).json({ message: 'Item not found' });
+        
+        await caseWorkflowService.logActivity(req.params.id, req.user.id, req.user.role, 'CHECKLIST_UPDATED', `Updated checklist item: ${item.title}`);
+        await caseWorkflowService.recalculatePriority(req.params.id);
+        res.json({ success: true, data: item });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.deleteChecklistItem = async (req, res) => {
+    try {
+        const item = await CaseChecklistItem.findByIdAndDelete(req.params.itemId);
+        if (item) {
+            await caseWorkflowService.logActivity(req.params.id, req.user.id, req.user.role, 'CHECKLIST_UPDATED', `Removed checklist item: ${item.title}`);
+            await caseWorkflowService.recalculatePriority(req.params.id);
+        }
+        res.json({ success: true, message: 'Item removed' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.exportCaseFile = async (req, res) => {
+    try {
+        await caseExportService.generateCaseExportPDF(req.params.id, req.user.id, req.user.role, res);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
 };

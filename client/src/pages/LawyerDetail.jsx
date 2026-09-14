@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import PageHeader from '../components/PageHeader';
 import Card from '../components/Card';
@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 
 const LawyerDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [lawyer, setLawyer] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,6 +23,18 @@ const LawyerDetail = () => {
   useEffect(() => {
     const fetchLawyer = async () => {
       try {
+        if (id === 'mock1') {
+          setLawyer({ _id: 'mock1', fullName: 'Aarav Patel', email: 'aarav.patel@example.com', phone: '+919876543210', specialization: ['Corporate Law', 'Intellectual Property'], experience: 12, city: 'Mumbai', state: 'Maharashtra', verificationStatus: 'Approved', biography: 'Specializes in corporate law and intellectual property rights with a track record of high-profile acquisitions.', areasOfPractice: ['Corporate Law', 'Intellectual Property'] });
+          return;
+        }
+        if (id === 'mock2') {
+          setLawyer({ _id: 'mock2', fullName: 'Priya Sharma', email: 'priya.sharma@example.com', phone: '+919876543211', specialization: ['Family Law', 'Divorce'], experience: 8, city: 'New Delhi', state: 'Delhi', verificationStatus: 'Approved', biography: 'Dedicated family lawyer focused on divorce proceedings, child custody, and domestic disputes.', areasOfPractice: ['Family Law', 'Divorce'] });
+          return;
+        }
+        if (id === 'mock3') {
+          setLawyer({ _id: 'mock3', fullName: 'Vikram Singh', email: 'vikram.singh@example.com', phone: '+919876543212', specialization: ['Real Estate Law', 'Commercial Contracts'], experience: 15, city: 'Bangalore', state: 'Karnataka', verificationStatus: 'Approved', biography: 'Expert in real estate law, property disputes, and commercial leasing agreements.', areasOfPractice: ['Real Estate Law', 'Commercial Contracts'] });
+          return;
+        }
         const res = await api.get(`/lawyers/${id}`);
         setLawyer(res.data);
       } catch (err) {
@@ -38,7 +51,12 @@ const LawyerDetail = () => {
 
   return (
     <div className="container py-4" style={{ maxWidth: '900px' }}>
-      <Link to="/lawyers" style={{ display: 'inline-block', marginBottom: '1rem' }}>&larr; Back to Directory</Link>
+      <button 
+        onClick={() => navigate(-1)} 
+        style={{ display: 'inline-block', marginBottom: '1rem', background: 'none', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', padding: 0, fontWeight: 500 }}
+      >
+        &larr; Go Back
+      </button>
       
       <Card className="mb-4">
         <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>

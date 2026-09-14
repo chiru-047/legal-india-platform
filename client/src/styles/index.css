@@ -114,7 +114,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .navbar-logo {
 .card-header {
   background-color: var(--surface-color) !important;
   border-bottom: 1px solid var(--border-color) !important;
-  padding: var(--spacing-lg) var(--spacing-xl) !important;
+  padding: var(--spacing-md) var(--spacing-lg) !important;
   font-family: var(--font-family-heading) !important;
   font-weight: 600 !important;
   font-size: 1.15rem !important;
@@ -122,7 +122,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .navbar-logo {
 }
 
 .card-body {
-  padding: var(--spacing-xl) !important;
+  padding: var(--spacing-lg) !important;
 }
 
 /* Overriding Inputs */
@@ -185,6 +185,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .navbar-logo {
 .text-success { color: var(--success-color) !important; }
 .text-danger { color: var(--danger-color) !important; }
 .text-warning { color: var(--warning-color) !important; }
+.text-white { color: #ffffff !important; }
 .bg-primary { background-color: var(--primary-color) !important; }
 .bg-light { background-color: var(--bg-color) !important; }
 .bg-white { background-color: var(--surface-color) !important; color: var(--text-body) !important; }

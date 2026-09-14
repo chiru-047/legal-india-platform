@@ -4,6 +4,7 @@ import EvidenceCard from './EvidenceCard';
 import RoadmapCard from './RoadmapCard';
 import HealthScoreCard from './HealthScoreCard';
 import RecommendedLawyers from './RecommendedLawyers';
+import Button from './Button';
 
 const LegalGuidancePanel = ({ matterId }) => {
   const [activeTab, setActiveTab] = useState('assessment'); // 'assessment' | 'lawyers'
@@ -15,24 +16,20 @@ const LegalGuidancePanel = ({ matterId }) => {
       </h3>
 
       {/* Tabs */}
-      <ul className="nav nav-pills mb-4 gap-2">
-        <li className="nav-item">
-          <button 
-            className={`nav-link ${activeTab === 'assessment' ? 'active bg-primary fw-bold' : 'bg-dark text-light border'}`} 
-            onClick={() => setActiveTab('assessment')}
-          >
-            Matter Assessment
-          </button>
-        </li>
-        <li className="nav-item">
-          <button 
-            className={`nav-link ${activeTab === 'lawyers' ? 'active bg-primary fw-bold' : 'bg-dark text-light border'}`} 
-            onClick={() => setActiveTab('lawyers')}
-          >
-            Recommended Lawyers
-          </button>
-        </li>
-      </ul>
+      <div className="d-flex flex-wrap gap-2 mb-4">
+        <Button 
+          variant={activeTab === 'assessment' ? 'primary' : 'outline'}
+          onClick={() => setActiveTab('assessment')}
+        >
+          Matter Assessment
+        </Button>
+        <Button 
+          variant={activeTab === 'lawyers' ? 'primary' : 'outline'}
+          onClick={() => setActiveTab('lawyers')}
+        >
+          Recommended Lawyers
+        </Button>
+      </div>
 
       {/* Content */}
       {activeTab === 'assessment' && (

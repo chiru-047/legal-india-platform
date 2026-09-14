@@ -30,6 +30,23 @@ const documentSchema = new mongoose.Schema({
   },
   chatSessionId: {
     type: String
+  },
+  fileHash: {
+    type: String // SHA-256 hash for integrity
+  },
+  encryptionIV: {
+    type: String // AES-256-GCM IV
+  },
+  encryptionAuthTag: {
+    type: String // AES-256-GCM Auth Tag
+  },
+  version: {
+    type: Number,
+    default: 1
+  },
+  parentDocumentId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Document'
   }
 }, {
   timestamps: true // Gives us uploadDate as createdAt

@@ -1,6 +1,8 @@
 const Appointment = require('../models/Appointment');
 const Case = require('../models/Case');
 const User = require('../models/User');
+const notificationService = require('../services/notificationService');
+const auditLogService = require('../services/auditLogService');
 
 exports.createAppointment = async (req, res) => {
   try {
@@ -17,6 +19,37 @@ exports.createAppointment = async (req, res) => {
       return res.status(403).json({ message: 'Legal matter not found or unauthorized.' });
     }
 
+    // Check lawyer availability (Feature Group 9 & 8)
+    const LawyerAvailability = require('../models/LawyerAvailability');
+    const dayOfWeek = new Date(preferredDate).toLocaleDateString('en-US', { weekday: 'long' });
+    
+    const availability = await LawyerAvailability.findOne({ lawyerId, dayOfWeek, isAvailable: true });
+    if (availability) {
+      // Check time boundaries (simple string comparison for HH:MM works if format is strict 24h)
+      if (preferredTime < availability.startTime || preferredTime > availability.endTime) {
+        return res.status(400).json({ message: 'Lawyer is not available at the preferred time.' });
+      }
+    } else {
+      // If no explicit availability set, we might allow it depending on business logic.
+      // Let's assume strict mode: must have availability set.
+      const anyAvailability = await LawyerAvailability.countDocuments({ lawyerId });
+      if (anyAvailability > 0) {
+        return res.status(400).json({ message: 'Lawyer is not available on this day.' });
+      }
+    }
+
+    // Check overlapping accepted appointments
+    const overlapping = await Appointment.findOne({
+      lawyerId,
+      status: 'Accepted',
+      confirmedDate: new Date(preferredDate),
+      confirmedTime: preferredTime
+    });
+
+    if (overlapping) {
+      return res.status(400).json({ message: 'Lawyer already has an appointment at this time.' });
+    }
+
     const appointment = await Appointment.create({
       citizenId: req.user.id,
       lawyerId,
@@ -29,7 +62,38 @@ exports.createAppointment = async (req, res) => {
       status: 'Pending'
     });
 
-    res.status(201).json({ success: true, data: appointment });
+    const lawyerUser = await User.findById(lawyerId);
+    const citizenUser = await User.findById(req.user.id);
+
+    // Notify Lawyer
+    await notificationService.createNotification({
+      recipient: lawyerId,
+      type: 'NEW_APPOINTMENT_REQUEST',
+      message: `You have a new consultation request from ${citizenUser.fullName} for ${new Date(preferredDate).toLocaleDateString()} at ${preferredTime}. Purpose: ${purpose}`,
+      referenceId: appointment._id,
+      referenceModel: 'Appointment'
+    });
+
+    // Notify Citizen
+    await notificationService.createNotification({
+      recipient: req.user.id,
+      type: 'SYSTEM_ALERT',
+      message: `Your consultation request for ${new Date(preferredDate).toLocaleDateString()} at ${preferredTime} has been sent to Advocate ${lawyerUser.fullName}.`,
+      referenceId: appointment._id,
+      referenceModel: 'Appointment'
+    });
+
+    if (legalMatterId) {
+      await auditLogService.logEvent({
+        userId: req.user.id,
+        role: req.user.role,
+        action: 'APPOINTMENT_REQUESTED',
+        legalMatterId,
+        details: `Requested appointment with ${lawyerUser.fullName} for ${new Date(preferredDate).toLocaleDateString()}`
+      });
+    }
+
+    res.status(201).json({ success: true, appointment });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -92,6 +156,25 @@ exports.acceptAppointment = async (req, res) => {
     // Automatically ensure the matter is assigned to this lawyer if it wasn't already (optional business logic)
     await Case.findByIdAndUpdate(appointment.legalMatterId, { assignedLawyer: req.user.id });
 
+    const lawyerUser = await User.findById(req.user.id);
+    // Notify Citizen
+    await notificationService.createNotification({
+      recipient: appointment.citizenId,
+      type: 'APPOINTMENT_UPDATE',
+      message: `Advocate ${lawyerUser.fullName} has accepted your appointment for ${new Date(confirmedDate).toLocaleDateString()} at ${confirmedTime}. Notes: ${notes || 'None'}`,
+      referenceId: appointment._id
+    });
+
+    if (appointment.legalMatterId) {
+      await auditLogService.logEvent({
+        userId: req.user.id,
+        role: req.user.role,
+        action: 'APPOINTMENT_ACCEPTED',
+        legalMatterId: appointment.legalMatterId,
+        details: `Appointment accepted for ${new Date(confirmedDate).toLocaleDateString()} at ${confirmedTime}`
+      });
+    }
+
     res.json({ success: true, data: appointment });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
@@ -107,6 +190,26 @@ exports.rejectAppointment = async (req, res) => {
       { new: true }
     );
     if (!appointment) return res.status(404).json({ message: 'Not found or unauthorized' });
+
+    const lawyerUser = await User.findById(req.user.id);
+    // Notify Citizen
+    await notificationService.createNotification({
+      recipient: appointment.citizenId,
+      type: 'APPOINTMENT_UPDATE',
+      message: `Advocate ${lawyerUser.fullName} has declined your appointment request. Reason: ${rejectionReason}`,
+      referenceId: appointment._id
+    });
+
+    if (appointment.legalMatterId) {
+      await auditLogService.logEvent({
+        userId: req.user.id,
+        role: req.user.role,
+        action: 'APPOINTMENT_REJECTED',
+        legalMatterId: appointment.legalMatterId,
+        details: `Appointment rejected. Reason: ${rejectionReason}`
+      });
+    }
+
     res.json({ success: true, data: appointment });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
@@ -128,13 +231,40 @@ exports.rescheduleAppointment = async (req, res) => {
     appointment.preferredDate = date;
     appointment.preferredTime = time;
     appointment.status = 'Pending'; // Rescheduling resets it to pending
+    let notifyRecipient = null;
+    let notifyMessage = '';
+    
+    const actor = await User.findById(req.user.id);
+
     if(req.user.role === 'lawyer') {
         appointment.notes = reason ? `Rescheduled by Lawyer. Reason: ${reason}` : 'Rescheduled by Lawyer';
+        notifyRecipient = appointment.citizenId;
+        notifyMessage = `Advocate ${actor.fullName} has requested to reschedule your appointment to ${new Date(date).toLocaleDateString()} ${time}. Reason: ${reason || 'None provided'}`;
     } else {
         appointment.purpose = reason ? `Rescheduled by Citizen. Reason: ${reason} - Original purpose: ${appointment.purpose}` : appointment.purpose;
+        notifyRecipient = appointment.lawyerId;
+        notifyMessage = `Your client, ${actor.fullName}, requested to reschedule the appointment to ${new Date(date).toLocaleDateString()} ${time}. Reason: ${reason || 'None provided'}`;
     }
 
     await appointment.save();
+    
+    await notificationService.createNotification({
+      recipient: notifyRecipient,
+      type: 'APPOINTMENT_UPDATE',
+      message: notifyMessage,
+      referenceId: appointment._id
+    });
+
+    if (appointment.legalMatterId) {
+      await auditLogService.logEvent({
+        userId: req.user.id,
+        role: req.user.role,
+        action: 'APPOINTMENT_RESCHEDULED',
+        legalMatterId: appointment.legalMatterId,
+        details: notifyMessage
+      });
+    }
+
     res.json({ success: true, data: appointment });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
@@ -150,21 +280,66 @@ exports.completeAppointment = async (req, res) => {
       { new: true }
     );
     if (!appointment) return res.status(404).json({ message: 'Not found or unauthorized' });
+
+    if (appointment.legalMatterId) {
+      await auditLogService.logEvent({
+        userId: req.user.id,
+        role: req.user.role,
+        action: 'APPOINTMENT_COMPLETED',
+        legalMatterId: appointment.legalMatterId,
+        details: `Appointment completed. Summary: ${summary || 'None'}`
+      });
+    }
+
     res.json({ success: true, data: appointment });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
   }
 };
 
-exports.cancelAppointment = async (req, res) => {
+  exports.cancelAppointment = async (req, res) => {
     try {
+      const { reason } = req.body;
       const query = { _id: req.params.id, citizenId: req.user.id }; // Usually citizens cancel
+      
+      // Enforce 24 hour cancellation rule (Feature Group 9)
+      const appointmentToCheck = await Appointment.findOne(query);
+      if (!appointmentToCheck) return res.status(404).json({ message: 'Not found or unauthorized' });
+
+      if (appointmentToCheck.status === 'Accepted') {
+        const appointmentDate = new Date(appointmentToCheck.confirmedDate);
+        // Ensure time is somewhat factored in, but we can do a simple day difference for now.
+        const now = new Date();
+        const diffMs = appointmentDate - now;
+        if (diffMs > 0 && diffMs < 24 * 60 * 60 * 1000) {
+          return res.status(400).json({ message: 'Appointments cannot be cancelled within 24 hours of the scheduled time. Please contact the lawyer directly.' });
+        }
+      }
+
       const appointment = await Appointment.findOneAndUpdate(
         query,
-        { status: 'Cancelled' },
+        { status: 'Cancelled', rejectionReason: reason || 'Cancelled by citizen' },
         { new: true }
       );
-      if (!appointment) return res.status(404).json({ message: 'Not found or unauthorized' });
+
+      const actor = await User.findById(req.user.id);
+      await notificationService.createNotification({
+        recipient: appointment.lawyerId,
+        type: 'APPOINTMENT_UPDATE',
+        message: `The appointment scheduled for ${new Date(appointment.confirmedDate || appointment.preferredDate).toLocaleDateString()} was cancelled by ${actor.fullName}. Reason: ${reason || 'None provided'}.`,
+        referenceId: appointment._id
+      });
+
+      if (appointment.legalMatterId) {
+        await auditLogService.logEvent({
+          userId: req.user.id,
+          role: req.user.role,
+          action: 'APPOINTMENT_CANCELLED',
+          legalMatterId: appointment.legalMatterId,
+          details: `Appointment cancelled by ${actor.fullName}. Reason: ${reason || 'None provided'}`
+        });
+      }
+
       res.json({ success: true, data: appointment });
     } catch (error) {
       res.status(500).json({ message: 'Server Error' });

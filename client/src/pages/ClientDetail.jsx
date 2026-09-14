@@ -9,6 +9,7 @@ import Badge from '../components/Badge';
 import MatterNotes from '../components/MatterNotes';
 import HearingUpdates from '../components/HearingUpdates';
 import MatterTimeline from '../components/MatterTimeline';
+import LawyerDocumentsList from '../components/LawyerDocumentsList';
 import { useNotification } from '../context/NotificationContext';
 
 const ClientDetail = () => {
@@ -125,12 +126,9 @@ const ClientDetail = () => {
                    <p className="text-muted small mb-4">Timeline generated from citizen actions, AI insights, and your hearing updates.</p>
                    <MatterTimeline matter={selectedMatter} />
                    <div className="mt-5">
-                      <h5>Uploaded Documents</h5>
-                      <p className="text-muted small">Access documents uploaded by the citizen for this matter.</p>
-                      {/* We can re-use a document list component here if we have one, or just a placeholder for now since the requirements said "Document Viewer" is read-only. */}
-                      <Link to={`/lawyer/matters/${selectedMatter._id}/documents`} className="btn btn-outline-primary btn-sm">
-                        View Documents (Coming Soon)
-                      </Link>
+                      <h5>Shared Documents</h5>
+                      <p className="text-muted small">Access documents securely shared by the citizen for this matter.</p>
+                      <LawyerDocumentsList matterId={selectedMatter._id} />
                    </div>
                 </div>
               )}

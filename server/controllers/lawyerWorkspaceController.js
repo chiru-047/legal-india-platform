@@ -2,6 +2,8 @@ const Case = require('../models/Case');
 const User = require('../models/User');
 const LawyerNote = require('../models/LawyerNote');
 const HearingUpdate = require('../models/HearingUpdate');
+const Appointment = require('../models/Appointment');
+const LawyerAvailability = require('../models/LawyerAvailability');
 
 // Helper to ensure user is a lawyer
 const enforceLawyer = (req) => {
@@ -223,6 +225,68 @@ exports.updateProfile = async (req, res) => {
     ).select('-password');
 
     res.json({ success: true, data: user });
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error' });
+  }
+};
+
+exports.getWorkload = async (req, res) => {
+  try {
+    const lawyerId = req.user.id;
+    const now = new Date();
+
+    const activeCasesCount = await Case.countDocuments({
+      assignedLawyer: lawyerId,
+      status: { $nin: ['Closed', 'Draft'] }
+    });
+
+    const pendingAppointmentsCount = await Appointment.countDocuments({
+      lawyerId,
+      status: 'Pending'
+    });
+
+    const upcomingHearingsCount = await HearingUpdate.countDocuments({
+      lawyerId,
+      status: 'Scheduled',
+      date: { $gte: now }
+    });
+
+    res.json({
+      success: true,
+      data: {
+        activeCases: activeCasesCount,
+        pendingAppointments: pendingAppointmentsCount,
+        upcomingHearings: upcomingHearingsCount
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error' });
+  }
+};
+
+exports.getAvailability = async (req, res) => {
+  try {
+    const availability = await LawyerAvailability.find({ lawyerId: req.user.id });
+    res.json({ success: true, data: availability });
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error' });
+  }
+};
+
+exports.setAvailability = async (req, res) => {
+  try {
+    const { schedules } = req.body; 
+    
+    // Simplest approach: wipe and rewrite for this lawyer
+    await LawyerAvailability.deleteMany({ lawyerId: req.user.id });
+
+    const newSchedules = schedules.map(s => ({
+      ...s,
+      lawyerId: req.user.id
+    }));
+
+    const result = await LawyerAvailability.insertMany(newSchedules);
+    res.json({ success: true, data: result });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
   }
