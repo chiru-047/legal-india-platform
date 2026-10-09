@@ -1,7 +1,9 @@
 const DocumentShare = require('../models/DocumentShare');
 const Case = require('../models/Case');
 const Document = require('../models/Document');
+const User = require('../models/User');
 const auditLogService = require('./auditLogService');
+const notificationService = require('./notificationService');
 
 const documentSharingService = {
     shareDocument: async (citizenId, lawyerId, documentId) => {
@@ -44,6 +46,24 @@ const documentSharingService = {
             documentId,
             legalMatterId,
             details: `Shared with Lawyer ID: ${lawyerId}`
+        });
+
+        // 5. Trigger Notification to Lawyer
+        const citizenUser = await User.findById(citizenId);
+        await notificationService.createNotification({
+            recipient: lawyerId,
+            type: 'DOCUMENT_SHARED',
+            message: `${citizenUser?.fullName || 'A client'} has shared the document "${document.documentName}" with you.`,
+            referenceId: documentId
+        });
+
+        // 6. Trigger Confirmation Notification to Citizen (Sender)
+        const lawyerUser = await User.findById(lawyerId);
+        await notificationService.createNotification({
+            recipient: citizenId,
+            type: 'DOCUMENT_SHARED',
+            message: `You have successfully shared the document "${document.documentName}" with ${lawyerUser?.fullName || 'the lawyer'}.`,
+            referenceId: documentId
         });
 
         return share;

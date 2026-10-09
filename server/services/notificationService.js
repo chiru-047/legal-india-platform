@@ -48,6 +48,7 @@ class NotificationService {
       'DEADLINE_ALERT': 'Important Legal Deadline Approaching',
       'CASE_UPDATE': 'Update on your Legal Matter',
       'DOCUMENT_SHARED': 'New Document Shared with You',
+      'DOCUMENT_VIEWED': 'Document Accessed Notification',
       'MESSAGE_RECEIVED': 'New Message Received'
     };
     return subjects[type] || 'New Notification from Legal India';
@@ -61,6 +62,7 @@ class NotificationService {
     if (type.includes('DEADLINE')) { icon = '⚠️'; color = '#dc2626'; }
     if (type.includes('DOCUMENT')) { icon = '📄'; color = '#059669'; }
     if (type.includes('MESSAGE')) { icon = '💬'; color = '#7c3aed'; }
+    if (type === 'DOCUMENT_VIEWED') { icon = '👀'; color = '#3b82f6'; }
 
     return `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #eaeaea; border-radius: 8px; overflow: hidden;">

@@ -23,6 +23,7 @@ const LawyerLayout = () => {
     { path: '/appointments', label: 'Consultations', exact: false },
     { path: '/clients', label: 'My Clients', exact: false },
     { path: '/matters', label: 'Assigned Matters', exact: false },
+    { path: '/shared-documents', label: 'Shared Documents', exact: false },
     { path: '/profile', label: 'My Profile', exact: false },
   ];
 

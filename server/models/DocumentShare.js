@@ -40,6 +40,9 @@ const documentShareSchema = new mongoose.Schema({
   },
   revokedAt: {
     type: Date
+  },
+  lastViewedAt: {
+    type: Date
   }
 }, { timestamps: true });
 

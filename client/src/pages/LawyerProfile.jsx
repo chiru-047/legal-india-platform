@@ -21,7 +21,9 @@ const LawyerProfile = () => {
     city: '',
     state: '',
     officeAddress: '',
-    consultationFee: ''
+    consultationFee: '',
+    dateOfBirth: '',
+    telegramChatId: ''
   });
 
   const defaultAvailability = [
@@ -41,17 +43,24 @@ const LawyerProfile = () => {
     const fetchProfile = async () => {
       try {
         const res = await api.get('/auth/check-auth');
-        const profile = res.data.user?.lawyerProfile || {};
+        const userObj = res.data.user || {};
         
+        let dobString = '';
+        if (userObj.dateOfBirth) {
+          dobString = new Date(userObj.dateOfBirth).toISOString().split('T')[0];
+        }
+
         setFormData({
-          bio: profile.bio || '',
-          experienceYears: profile.experienceYears || '',
-          practiceAreas: profile.practiceAreas ? profile.practiceAreas.join(', ') : '',
-          languages: profile.languages ? profile.languages.join(', ') : '',
-          city: profile.city || '',
-          state: profile.state || '',
-          officeAddress: profile.officeAddress || '',
-          consultationFee: profile.consultationFee || ''
+          bio: userObj.biography || '',
+          experienceYears: userObj.yearsOfExperience || '',
+          practiceAreas: userObj.practiceAreas ? userObj.practiceAreas.join(', ') : '',
+          languages: userObj.languages ? userObj.languages.join(', ') : '',
+          city: userObj.city || '',
+          state: userObj.state || '',
+          officeAddress: userObj.officeAddress || '',
+          consultationFee: userObj.consultationFee || '',
+          dateOfBirth: dobString,
+          telegramChatId: userObj.telegramChatId || ''
         });
 
         const availRes = await api.get('/lawyer/availability');
@@ -90,7 +99,7 @@ const LawyerProfile = () => {
       };
 
       await api.put('/lawyer/profile', payload);
-      await api.put('/lawyer/availability', { availability });
+      await api.post('/lawyer/availability', { availability });
       
       notifySuccess('Profile updated successfully');
     } catch (err) {
@@ -111,8 +120,36 @@ const LawyerProfile = () => {
           
           <div className="mb-4 bg-light p-3 rounded">
              <span className="d-block text-muted small mb-1">Bar Council Number</span>
-             <strong>{user.lawyerProfile?.barCouncilNumber || 'Not Provided'}</strong>
+             <strong>{user.barCouncilNumber || 'Not Provided'}</strong>
              <div className="small text-muted mt-1">This field is read-only. Contact support to change it.</div>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label fw-bold">Date of Birth *</label>
+            <input 
+              type="date" 
+              name="dateOfBirth" 
+              className="form-control" 
+              value={formData.dateOfBirth} 
+              onChange={handleChange}
+              required
+            />
+            <div className="form-text">Required. Used to securely lock documents sent to you.</div>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label fw-bold">Telegram Chat ID (for Alerts)</label>
+            <input 
+              type="text" 
+              name="telegramChatId" 
+              className="form-control" 
+              value={formData.telegramChatId} 
+              onChange={handleChange}
+              placeholder="e.g. 123456789"
+            />
+            <div className="form-text">
+              Connect your Telegram to receive instant notifications. <a href="https://t.me/userinfobot" target="_blank" rel="noreferrer">Find your Chat ID here</a> (Click Start to get your ID).
+            </div>
           </div>
 
           <div className="mb-3">

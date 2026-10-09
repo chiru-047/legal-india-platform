@@ -12,12 +12,12 @@ const CourtOrderUpload = ({ legalMatterId, onUploadComplete }) => {
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
-      if (selectedFile.type !== 'application/pdf') {
-        notifyError("Only PDF files are supported.");
+      if (selectedFile.type !== 'application/pdf' && !selectedFile.type.startsWith('image/')) {
+        notifyError("Only PDF and image files are supported.");
         return;
       }
-      if (selectedFile.size > 15 * 1024 * 1024) {
-        notifyError("File exceeds 15MB limit.");
+      if (selectedFile.size > 50 * 1024 * 1024) {
+        notifyError("File exceeds 50MB limit.");
         return;
       }
       setFile(selectedFile);
@@ -27,7 +27,7 @@ const CourtOrderUpload = ({ legalMatterId, onUploadComplete }) => {
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file) {
-      notifyError("Please select a PDF file.");
+      notifyError("Please select a PDF or image file.");
       return;
     }
 
@@ -55,7 +55,7 @@ const CourtOrderUpload = ({ legalMatterId, onUploadComplete }) => {
     <div className="card shadow-sm border-0 mb-4 p-4 text-center bg-light">
       <h5 className="mb-3">Upload Court Order for AI Analysis</h5>
       <p className="text-muted small mb-4">
-        Upload a court order PDF (max 15MB). The AI will extract the text, analyze the legal terminology, summarize directions, and generate next steps.
+        Upload a court order (max 50MB). The AI will extract the text, analyze the legal terminology, summarize directions, and generate next steps.
       </p>
       
       {uploading ? (
@@ -69,7 +69,7 @@ const CourtOrderUpload = ({ legalMatterId, onUploadComplete }) => {
             <input 
               type="file" 
               className="form-control" 
-              accept="application/pdf"
+              accept="application/pdf,image/*"
               onChange={handleFileChange}
             />
           </div>

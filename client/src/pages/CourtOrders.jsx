@@ -145,12 +145,12 @@ const CourtOrders = () => {
         <form onSubmit={handleUpload}>
           <div className="row g-3 align-items-end">
             <div className="col-12 col-md-5">
-              <label className="form-label">Select PDF File</label>
+              <label className="form-label">Select File</label>
               <div className="d-flex align-items-center">
                 <input 
                   type="file" 
                   className="form-control" 
-                  accept="application/pdf"
+                  accept="application/pdf,image/*"
                   onChange={handleFileChange}
                   id="courtOrderFileInput"
                   style={{ display: 'none' }}

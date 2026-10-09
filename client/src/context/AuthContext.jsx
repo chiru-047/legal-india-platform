@@ -40,6 +40,10 @@ export const AuthProvider = ({ children }) => {
   const login = async (formData) => {
     try {
       const res = await api.post(API_ENDPOINTS.AUTH.LOGIN, formData);
+      if (res.requires2FA) {
+        notifySuccess(res.message);
+        return res; // Return early, don't set user yet
+      }
       localStorage.setItem('token', res.token);
       setUser(res.user);
       setIsAuthenticated(true);
@@ -47,6 +51,20 @@ export const AuthProvider = ({ children }) => {
       return res.user;
     } catch (error) {
       notifyError(error.response?.data?.message || 'Login failed');
+      throw error;
+    }
+  };
+
+  const verifyOtp = async (userId, otp) => {
+    try {
+      const res = await api.post('/auth/verify-otp', { userId, otp });
+      localStorage.setItem('token', res.token);
+      setUser(res.user);
+      setIsAuthenticated(true);
+      notifySuccess('Logged in successfully!');
+      return res.user;
+    } catch (error) {
+      notifyError(error.response?.data?.message || 'OTP verification failed');
       throw error;
     }
   };
@@ -77,7 +95,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, loading, login, register, logout, checkAuth, setUser }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, loading, login, register, logout, checkAuth, setUser, verifyOtp }}>
       {children}
     </AuthContext.Provider>
   );

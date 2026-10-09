@@ -18,18 +18,17 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedMimeTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
-  if (allowedMimeTypes.includes(file.mimetype)) {
+  if (file.mimetype === 'application/pdf' || file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Unsupported file format. Only PDF, JPG, and PNG are allowed.'), false);
+    cb(new Error('Unsupported file format. Only PDF and images are allowed.'), false);
   }
 };
 
 const documentUploadMiddleware = multer({
   storage: storage,
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB
+    fileSize: 50 * 1024 * 1024 // 50MB
   },
   fileFilter: fileFilter
 });

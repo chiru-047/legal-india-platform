@@ -10,6 +10,7 @@ import MatterNotes from '../components/MatterNotes';
 import HearingUpdates from '../components/HearingUpdates';
 import MatterTimeline from '../components/MatterTimeline';
 import LawyerDocumentsList from '../components/LawyerDocumentsList';
+import ChatBox from '../components/ChatBox';
 import { useNotification } from '../context/NotificationContext';
 
 const ClientDetail = () => {
@@ -54,37 +55,39 @@ const ClientDetail = () => {
 
       <div className="row g-4">
         {/* Left Column: Client Info & Matter List */}
-        <div className="col-12 col-lg-4">
-          <Card title="Client Details" className="mb-4 shadow-sm border-0">
-            <ul className="list-group list-group-flush">
-              <li className="list-group-item px-0"><strong>Email:</strong> {client.email}</li>
-              <li className="list-group-item px-0"><strong>Phone:</strong> {client.phone || 'N/A'}</li>
-              <li className="list-group-item px-0"><strong>City:</strong> {client.city || 'N/A'}</li>
-            </ul>
-          </Card>
+        <div className="col-12 col-lg-3">
+          <div className="position-sticky" style={{ top: '90px' }}>
+            <Card title="Client Details" className="mb-4 shadow-sm border-0">
+              <ul className="list-group list-group-flush">
+                <li className="list-group-item px-0"><strong>Email:</strong> {client.email}</li>
+                <li className="list-group-item px-0"><strong>Phone:</strong> {client.phone || 'N/A'}</li>
+                <li className="list-group-item px-0"><strong>City:</strong> {client.city || 'N/A'}</li>
+              </ul>
+            </Card>
 
-          <Card title="Assigned Matters" className="shadow-sm border-0">
-            <div className="list-group list-group-flush">
-              {assignedMatters.map(matter => (
-                <button
-                  key={matter._id}
-                  onClick={() => setSelectedMatter(matter)}
-                  className={`list-group-item list-group-item-action px-2 py-3 border-0 rounded mb-2 ${selectedMatter?._id === matter._id ? 'bg-primary text-white shadow' : 'bg-light'}`}
-                >
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <strong className="text-truncate">{matter.title}</strong>
-                  </div>
-                  <small className={selectedMatter?._id === matter._id ? 'text-light' : 'text-muted'}>
-                    {matter.caseType}
-                  </small>
-                </button>
-              ))}
-            </div>
-          </Card>
+            <Card title="Assigned Matters" className="shadow-sm border-0">
+              <div className="list-group list-group-flush">
+                {assignedMatters.map(matter => (
+                  <button
+                    key={matter._id}
+                    onClick={() => setSelectedMatter(matter)}
+                    className={`list-group-item list-group-item-action px-2 py-3 border-0 rounded mb-2 ${selectedMatter?._id === matter._id ? 'bg-primary text-white shadow' : 'bg-light'}`}
+                  >
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <strong className="text-truncate">{matter.title}</strong>
+                    </div>
+                    <small className={selectedMatter?._id === matter._id ? 'text-light' : 'text-muted'}>
+                      {matter.caseType}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            </Card>
+          </div>
         </div>
 
         {/* Right Column: Active Matter Workspace */}
-        <div className="col-12 col-lg-8">
+        <div className="col-12 col-lg-9">
           {selectedMatter ? (
             <div className="bg-white p-4 rounded shadow-sm border h-100">
               <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -108,6 +111,11 @@ const ClientDetail = () => {
                     Full Timeline & Docs
                   </button>
                 </li>
+                <li className="nav-item">
+                  <button className={`nav-link ${activeTab === 'chat' ? 'active fw-bold' : ''}`} onClick={() => setActiveTab('chat')}>
+                    Client Chat
+                  </button>
+                </li>
               </ul>
 
               {activeTab === 'matters' && (
@@ -126,10 +134,20 @@ const ClientDetail = () => {
                    <p className="text-muted small mb-4">Timeline generated from citizen actions, AI insights, and your hearing updates.</p>
                    <MatterTimeline matter={selectedMatter} />
                    <div className="mt-5">
-                      <h5>Shared Documents</h5>
-                      <p className="text-muted small">Access documents securely shared by the citizen for this matter.</p>
-                      <LawyerDocumentsList matterId={selectedMatter._id} />
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                          <h5>Shared Documents</h5>
+                          <p className="text-muted small mb-0">Access documents securely shared by the citizen for this matter.</p>
+                        </div>
+                      </div>
+                      <LawyerDocumentsList matter={selectedMatter} />
                    </div>
+                </div>
+              )}
+
+              {activeTab === 'chat' && (
+                <div style={{ height: '600px' }}>
+                  <ChatBox caseId={selectedMatter._id} isLawyer={true} />
                 </div>
               )}
             </div>

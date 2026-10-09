@@ -15,6 +15,7 @@ const Register = () => {
   const navigate = useNavigate();
 
   const password = watch('password');
+  const selectedRole = watch('role');
 
   const onSubmit = async (data) => {
     // Exclude confirmPassword before sending to API
@@ -59,6 +60,14 @@ const Register = () => {
             error={errors.role?.message}
             {...register('role', { validate: { required: validators.isRequired } })} 
           />
+          {selectedRole === ROLES.LAWYER && (
+            <Input 
+              label="Date of Birth (Required for Secure Lawyer Access)" 
+              type="date" 
+              error={errors.dateOfBirth?.message}
+              {...register('dateOfBirth', { required: 'Date of Birth is required for lawyers' })} 
+            />
+          )}
           <Input 
             label="Password" 
             type="password" 

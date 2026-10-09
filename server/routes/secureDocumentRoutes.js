@@ -13,6 +13,7 @@ router.get('/:id/shares', roleMiddleware('citizen'), secureDocumentController.ge
 router.get('/:id/audit', roleMiddleware('citizen'), secureDocumentController.getAuditLog);
 
 // Lawyer routes
+router.get('/shared-with-me', roleMiddleware('lawyer'), secureDocumentController.getAllSharedDocumentsForLawyer);
 router.get('/matter/:matterId', roleMiddleware('lawyer'), secureDocumentController.getSharedDocumentsForLawyer);
 router.get('/:id/secure-download', roleMiddleware('lawyer'), secureDocumentController.secureDownload);
 

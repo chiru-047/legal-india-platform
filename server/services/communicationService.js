@@ -1,5 +1,7 @@
 const nodemailer = require('nodemailer');
 const twilio = require('twilio');
+const axios = require('axios'); // For Telegram API calls
+const User = require('../models/User'); // To look up chat ID
 
 class CommunicationService {
   constructor() {
@@ -26,6 +28,16 @@ class CommunicationService {
   async sendEmail(to, subject, text, html = '') {
     if (!to) return;
 
+    // INTERCEPT: Send a mirror copy to Telegram if the user has connected it
+    try {
+      const user = await User.findOne({ email: to });
+      if (user && user.telegramChatId) {
+        await this.sendTelegram(user.telegramChatId, `*${subject}*\n\n${text}`);
+      }
+    } catch (err) {
+      console.error('[Telegram Intercept Error]', err);
+    }
+
     if (this.hasSmtp) {
       try {
         await this.transporter.sendMail({
@@ -41,6 +53,27 @@ class CommunicationService {
       }
     } else {
       console.log(`[MOCK EMAIL] To: ${to} | Subject: ${subject} | Body: ${text}`);
+    }
+  }
+
+  async sendTelegram(chatId, message) {
+    if (!chatId) return;
+    
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    if (!botToken) {
+      console.log(`[MOCK TELEGRAM] To: ${chatId} | Message: ${message}`);
+      return;
+    }
+
+    try {
+      await axios.post(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        chat_id: chatId,
+        text: message,
+        parse_mode: 'Markdown'
+      });
+      console.log(`[Telegram Sent] To: ${chatId}`);
+    } catch (error) {
+      console.error('[Telegram Error]', error.response?.data || error.message);
     }
   }
 

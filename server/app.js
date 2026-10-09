@@ -25,6 +25,7 @@ const calendarRoutes = require('./routes/calendarRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const documentRequestRoutes = require('./routes/documentRequestRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -33,8 +34,8 @@ const app = express();
 app.use(helmet({
   crossOriginResourcePolicy: false, // allow serving static images
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cors()); // Allow cross-origin requests
 
 // Data sanitization against NoSQL query injection
@@ -79,6 +80,7 @@ app.use('/api/calendar', calendarRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/document-requests', documentRequestRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Base route for testing
 app.get('/', (req, res) => {

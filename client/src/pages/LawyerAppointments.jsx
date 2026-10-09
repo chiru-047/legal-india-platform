@@ -61,6 +61,20 @@ const LawyerAppointments = () => {
     setFilteredAppointments(filtered);
   };
 
+  const handleCardClick = async (app, action) => {
+    if (action) {
+      try {
+        await api.put(`/appointments/${app._id}/status`, { status: action === 'Accept' ? 'Accepted' : 'Rejected' });
+        notifySuccess(`Consultation request ${action === 'Accept' ? 'accepted' : 'rejected'}.`);
+        fetchAppointments();
+      } catch (err) {
+        notifyError('Failed to update consultation status.');
+      }
+    } else {
+      navigate(`/lawyer/appointments/${app._id}`);
+    }
+  };
+
   if (loading) return <Loader fullScreen />;
 
   return (
@@ -91,7 +105,7 @@ const LawyerAppointments = () => {
               <AppointmentCard 
                 appointment={app} 
                 role="lawyer" 
-                onClick={() => navigate(`/lawyer/appointments/${app._id}`)} 
+                onClick={handleCardClick} 
               />
             </div>
           ))}

@@ -19,17 +19,17 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/png') {
+  if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Unsupported file format. Only JPEG and PNG are allowed.'), false);
+    cb(new Error('Unsupported file format. Only images are allowed.'), false);
   }
 };
 
 const uploadMiddleware = multer({
   storage: storage,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB
+    fileSize: 50 * 1024 * 1024 // 50MB
   },
   fileFilter: fileFilter
 });

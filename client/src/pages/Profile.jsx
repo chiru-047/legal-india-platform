@@ -22,6 +22,7 @@ const Profile = () => {
     defaultValues: {
       fullName: user?.fullName || '',
       phone: user?.phone || '',
+      telegramChatId: user?.telegramChatId || '',
     }
   });
 
@@ -42,6 +43,7 @@ const Profile = () => {
       const formData = new FormData();
       formData.append('fullName', data.fullName);
       formData.append('phone', data.phone);
+      if (data.telegramChatId) formData.append('telegramChatId', data.telegramChatId);
       
       if (user.role === 'citizen') {
         if (data.address) formData.append('address', data.address);
@@ -86,7 +88,7 @@ const Profile = () => {
                   type="file" 
                   id="profilePic" 
                   style={{ display: 'none' }} 
-                  accept="image/jpeg, image/png"
+                  accept="image/*"
                   onChange={handleFileChange}
                 />
               </div>
@@ -112,6 +114,18 @@ const Profile = () => {
               error={errors.phone?.message}
               {...register('phone')} 
             />
+
+            <div className="mb-3">
+              <Input 
+                label="Telegram Chat ID (for Alerts)" 
+                placeholder="e.g. 123456789"
+                error={errors.telegramChatId?.message}
+                {...register('telegramChatId')}
+              />
+              <div style={{ fontSize: '0.75rem', color: '#6c757d', marginTop: '-0.5rem' }}>
+                <a href="https://t.me/userinfobot" target="_blank" rel="noreferrer">Find your Chat ID here</a> (Send /start to the bot)
+              </div>
+            </div>
             
             {user.role === 'citizen' && (
               <>

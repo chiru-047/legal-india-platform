@@ -46,6 +46,7 @@ const ReviewModeration = React.lazy(() => import('./pages/ReviewModeration'));
 const SavedLawyers = React.lazy(() => import('./pages/SavedLawyers'));
 const AccountSecurity = React.lazy(() => import('./pages/AccountSecurity'));
 const Profile = React.lazy(() => import('./pages/Profile'));
+const SharedDocuments = React.lazy(() => import('./pages/SharedDocuments'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
@@ -144,6 +145,7 @@ function App() {
                   <Route path="clients/:id" element={<ClientDetail />} />
                   <Route path="matters" element={<AssignedMatters />} />
                   <Route path="matters/:id" element={<LegalMatterDetail />} />
+                  <Route path="shared-documents" element={<SharedDocuments />} />
                   <Route path="profile" element={<LawyerProfile />} />
                 </Route>
                 {/* Admin Routes */}

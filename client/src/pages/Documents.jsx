@@ -391,15 +391,15 @@ const Documents = () => {
           />
           
           <div className="mb-3">
-            <label className="form-label" style={{ fontWeight: 500, fontSize: '0.875rem' }}>File (PDF, JPG, PNG) *</label>
+            <label className="form-label" style={{ fontWeight: 500, fontSize: '0.875rem' }}>File (PDF, Image) *</label>
             <input 
               type="file" 
               className="form-control" 
-              accept=".pdf,.jpg,.jpeg,.png"
+              accept=".pdf,image/*"
               onChange={handleFileChange}
               required
             />
-            <div className="form-text">Max size: 10MB</div>
+            <div className="form-text">Max size: 50MB</div>
           </div>
           
           <div className="d-flex justify-content-end gap-2 mt-4">
@@ -437,15 +437,15 @@ const Documents = () => {
       >
         <form onSubmit={handleUploadVersion}>
           <div className="mb-3">
-            <label className="form-label" style={{ fontWeight: 500, fontSize: '0.875rem' }}>File (PDF, JPG, PNG) *</label>
+            <label className="form-label" style={{ fontWeight: 500, fontSize: '0.875rem' }}>File (PDF, Image) *</label>
             <input 
               type="file" 
               className="form-control" 
-              accept=".pdf,.jpg,.jpeg,.png"
+              accept=".pdf,image/*"
               onChange={handleFileChange}
               required
             />
-            <div className="form-text">Max size: 10MB</div>
+            <div className="form-text">Max size: 50MB</div>
           </div>
           
           <div className="d-flex justify-content-end gap-2 mt-4">

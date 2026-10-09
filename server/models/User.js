@@ -36,6 +36,19 @@ const userSchema = new mongoose.Schema({
     default: false
   },
   
+  // 2FA Fields
+  otp: {
+    type: String
+  },
+  otpExpires: {
+    type: Date
+  },
+  
+  telegramChatId: {
+    type: String,
+    default: ''
+  },
+  
   // Citizen Specific Fields
   address: { type: String, default: '' },
   dateOfBirth: { type: Date },

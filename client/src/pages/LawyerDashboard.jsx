@@ -77,11 +77,35 @@ const LawyerDashboard = () => {
           <div className="panel-header">
             <h3 className="panel-title">Recent Activity</h3>
           </div>
-          <div className="panel-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-             <div className="dashboard-empty" style={{ padding: '2rem 0' }}>
-                <p>No recent activity detected.</p>
-                <small style={{ color: 'var(--muted-color)' }}>Updates to legal matters and client messages will appear here.</small>
-             </div>
+          <div className="panel-body">
+            {metrics?.recentActivity && metrics.recentActivity.length > 0 ? (
+              <div className="list-group list-group-flush">
+                {metrics.recentActivity.map(activity => (
+                  <div key={activity._id} className="list-group-item px-0 py-3 border-bottom border-light">
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <strong className="text-dark">{activity.title}</strong>
+                      <span className={`badge bg-${activity.status === 'Pending' ? 'warning' : activity.status === 'Accepted' ? 'success' : 'secondary'}`}>
+                        {activity.status}
+                      </span>
+                    </div>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <small className="text-muted">{activity.type}</small>
+                      <small className="text-muted">{new Date(activity.date).toLocaleDateString()}</small>
+                    </div>
+                  </div>
+                ))}
+                <div className="text-center mt-3">
+                  <Link to="/lawyer/appointments" className="text-primary text-decoration-none small fw-bold">View All Appointments &rarr;</Link>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div className="dashboard-empty" style={{ padding: '2rem 0' }}>
+                  <p>No recent activity detected.</p>
+                  <small style={{ color: 'var(--muted-color)' }}>New consultation requests and updates will appear here.</small>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

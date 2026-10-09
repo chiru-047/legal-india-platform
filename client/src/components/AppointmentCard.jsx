@@ -20,7 +20,7 @@ const AppointmentCard = ({ appointment, role, onClick }) => {
   return (
     <div 
       className="card border-0 shadow-sm h-100 cursor-pointer hover-lift" 
-      onClick={onClick}
+      onClick={() => onClick && onClick(appointment)}
       style={{ cursor: 'pointer', transition: 'transform 0.2s' }}
     >
       <div className="card-body">
@@ -39,7 +39,7 @@ const AppointmentCard = ({ appointment, role, onClick }) => {
           Matter: {appointment.legalMatterId?.title}
         </div>
 
-        <div className="bg-light p-2 rounded small mb-0">
+        <div className="bg-light p-2 rounded small mb-3">
           <div className="mb-1">
             <strong>Date:</strong> {appointment.confirmedDate ? new Date(appointment.confirmedDate).toLocaleDateString() : new Date(appointment.preferredDate).toLocaleDateString()}
           </div>
@@ -50,6 +50,23 @@ const AppointmentCard = ({ appointment, role, onClick }) => {
             <strong>Mode:</strong> {appointment.meetingMode} ({appointment.appointmentType})
           </div>
         </div>
+        
+        {isLawyer && appointment.status === 'Pending' && (
+          <div className="d-flex gap-2 mt-auto" onClick={(e) => e.stopPropagation()}>
+             <button 
+               className="btn btn-sm btn-outline-success flex-grow-1 fw-bold"
+               onClick={() => onClick && onClick(appointment, 'Accept')}
+             >
+               Accept
+             </button>
+             <button 
+               className="btn btn-sm btn-outline-danger flex-grow-1 fw-bold"
+               onClick={() => onClick && onClick(appointment, 'Reject')}
+             >
+               Reject
+             </button>
+          </div>
+        )}
       </div>
     </div>
   );

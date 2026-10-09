@@ -138,7 +138,8 @@ exports.updateLawyerProfile = async (req, res) => {
       biography,
       education,
       availabilityStatus,
-      isProfileComplete
+      isProfileComplete,
+      dateOfBirth
     } = req.body;
 
     // Validate required fields for profile completion if setting isProfileComplete to true
@@ -154,6 +155,7 @@ exports.updateLawyerProfile = async (req, res) => {
     if (state !== undefined) user.state = state;
     if (city !== undefined) user.city = city;
     if (officeAddress !== undefined) user.officeAddress = officeAddress;
+    if (dateOfBirth !== undefined) user.dateOfBirth = new Date(dateOfBirth);
     
     // Handle arrays (might come as comma separated string from form data)
     if (languages !== undefined) {

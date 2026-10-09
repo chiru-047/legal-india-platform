@@ -25,15 +25,44 @@ exports.getDashboard = async (req, res) => {
     const clientIds = [...new Set(assignedMatters.map(m => m.citizenOwner.toString()))];
     const activeClientsCount = clientIds.length;
 
+    // Fetch real appointments
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const appointmentsToday = await Appointment.countDocuments({
+      lawyerId: req.user.id,
+      appointmentDate: { $gte: today, $lt: tomorrow },
+      status: 'Accepted'
+    });
+
+    const pendingRequests = await Appointment.countDocuments({
+      lawyerId: req.user.id,
+      status: 'Pending'
+    });
+
+    // Recent Activity: recent appointments or hearing updates
+    const recentAppointments = await Appointment.find({ lawyerId: req.user.id })
+      .populate('citizenId', 'fullName')
+      .sort({ createdAt: -1 })
+      .limit(3);
+
     res.json({
       success: true,
       data: {
         activeMattersCount: activeMatters,
         activeClientsCount: activeClientsCount,
         totalMattersCount: assignedMatters.length,
-        // Mock data for upcoming phases
-        appointmentsToday: 0,
-        pendingRequests: 0 
+        appointmentsToday,
+        pendingRequests,
+        recentActivity: recentAppointments.map(a => ({
+          _id: a._id,
+          type: 'Appointment',
+          title: `Consultation request from ${a.citizenId?.fullName || 'Client'}`,
+          status: a.status,
+          date: a.createdAt
+        }))
       }
     });
   } catch (error) {
@@ -205,18 +234,24 @@ exports.createHearingUpdate = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     enforceLawyer(req);
-    const { bio, experienceYears, practiceAreas, languages, city, state, officeAddress, consultationFee } = req.body;
+    const { bio, experienceYears, practiceAreas, languages, city, state, officeAddress, consultationFee, dateOfBirth, telegramChatId } = req.body;
     
+    if (!dateOfBirth) {
+      return res.status(400).json({ message: 'Date of Birth is compulsory.' });
+    }
+
     // Ensure we don't overwrite read-only fields like barCouncilNumber or isVerified here
     const updateFields = {};
-    if (bio !== undefined) updateFields['lawyerProfile.bio'] = bio;
-    if (experienceYears !== undefined) updateFields['lawyerProfile.experienceYears'] = experienceYears;
-    if (practiceAreas !== undefined) updateFields['lawyerProfile.practiceAreas'] = practiceAreas;
-    if (languages !== undefined) updateFields['lawyerProfile.languages'] = languages;
-    if (city !== undefined) updateFields['lawyerProfile.city'] = city;
-    if (state !== undefined) updateFields['lawyerProfile.state'] = state;
-    if (officeAddress !== undefined) updateFields['lawyerProfile.officeAddress'] = officeAddress;
-    if (consultationFee !== undefined) updateFields['lawyerProfile.consultationFee'] = consultationFee;
+    if (bio !== undefined) updateFields.biography = bio;
+    if (experienceYears !== undefined) updateFields.yearsOfExperience = experienceYears;
+    if (practiceAreas !== undefined) updateFields.practiceAreas = practiceAreas;
+    if (languages !== undefined) updateFields.languages = languages;
+    if (city !== undefined) updateFields.city = city;
+    if (state !== undefined) updateFields.state = state;
+    if (officeAddress !== undefined) updateFields.officeAddress = officeAddress;
+    if (consultationFee !== undefined) updateFields.consultationFee = consultationFee;
+    if (dateOfBirth !== undefined) updateFields.dateOfBirth = dateOfBirth;
+    if (telegramChatId !== undefined) updateFields.telegramChatId = telegramChatId;
 
     const user = await User.findByIdAndUpdate(
       req.user.id,
@@ -275,8 +310,12 @@ exports.getAvailability = async (req, res) => {
 
 exports.setAvailability = async (req, res) => {
   try {
-    const { schedules } = req.body; 
+    const schedules = req.body.availability || req.body.schedules;
     
+    if (!schedules || !Array.isArray(schedules)) {
+        return res.status(400).json({ message: 'Invalid availability data provided' });
+    }
+
     // Simplest approach: wipe and rewrite for this lawyer
     await LawyerAvailability.deleteMany({ lawyerId: req.user.id });
 

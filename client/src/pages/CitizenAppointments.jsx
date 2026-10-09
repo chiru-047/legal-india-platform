@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Loader from '../components/Loader';
 import EmptyState from '../components/EmptyState';
 import AppointmentCard from '../components/AppointmentCard';
+import Button from '../components/Button';
 import SearchBar from '../components/SearchBar';
 import { useNotification } from '../context/NotificationContext';
 
@@ -45,14 +46,30 @@ const CitizenAppointments = () => {
 
   return (
     <div>
-      <PageHeader title="My Consultations" subtitle="Manage your legal consultation requests and upcoming appointments." />
+      <PageHeader 
+        title="My Consultations" 
+        subtitle="Manage your legal consultation requests and upcoming appointments." 
+        action={
+          <Button variant="primary" onClick={() => navigate('/lawyers')}>
+            + Book New Consultation
+          </Button>
+        }
+      />
 
       <div className="mb-4 bg-white p-3 rounded shadow-sm border">
         <SearchBar placeholder="Search by lawyer name, matter, or status..." onSearch={handleSearch} />
       </div>
 
       {filteredAppointments.length === 0 ? (
-        <EmptyState title="No Appointments Found" description="You have not requested any consultations yet." />
+        <EmptyState 
+          title="No Appointments Found" 
+          description="You have not requested any consultations yet." 
+          action={
+            <Button variant="primary" onClick={() => navigate('/lawyers')}>
+              Find a Lawyer
+            </Button>
+          }
+        />
       ) : (
         <div className="row g-4">
           {filteredAppointments.map(app => (

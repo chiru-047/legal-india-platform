@@ -31,4 +31,6 @@ router.get('/export', authMiddleware, authController.exportUserData);
 
 router.put('/profile', authMiddleware, uploadMiddleware.single('profilePicture'), authController.updateProfile);
 
+router.post('/verify-otp', authController.verifyOtp);
+
 module.exports = router;

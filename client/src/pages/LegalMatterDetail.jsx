@@ -17,6 +17,7 @@ import LegalGuidancePanel from '../components/LegalGuidancePanel';
 import TaskManager from '../components/TaskManager';
 import DocumentRequestsPanel from '../components/DocumentRequestsPanel';
 import CaseProgressTracker from '../components/CaseProgressTracker';
+import ChatBox from '../components/ChatBox';
 import { useNotification } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -291,6 +292,13 @@ const LegalMatterDetail = () => {
         >
           <i className="bi bi-card-checklist me-2"></i>Checklist
         </button>
+        <button 
+          className={`btn rounded-pill px-4 py-2 fw-semibold border-0 ${activeTab === 'chat' ? 'btn-primary text-white shadow' : 'bg-transparent text-secondary'}`}
+          onClick={() => setActiveTab('chat')}
+          style={{ transition: 'all 0.3s ease', letterSpacing: '0.3px' }}
+        >
+          <i className="bi bi-chat-dots me-2"></i>Chat
+        </button>
       </div>
 
       <div className="d-flex justify-content-between align-items-start mb-4">
@@ -425,6 +433,13 @@ const LegalMatterDetail = () => {
           {activeTab === 'similar_cases' && (
             <div className="mt-2">
               <SimilarCasesPanel legalMatterId={matterData._id} />
+            </div>
+          )}
+
+          {/* TAB: CHAT */}
+          {activeTab === 'chat' && (
+            <div className="mt-2" style={{ height: '500px' }}>
+              <ChatBox caseId={matterData._id} isLawyer={false} />
             </div>
           )}
 

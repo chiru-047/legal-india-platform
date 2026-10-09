@@ -56,8 +56,8 @@ const DocumentExplanation = () => {
         notifyError('Please upload a valid PDF file.');
         return;
       }
-      if (selectedFile.size > 10 * 1024 * 1024) {
-        notifyError('File size exceeds 10MB limit.');
+      if (selectedFile.size > 50 * 1024 * 1024) {
+        notifyError('File size exceeds 50MB limit.');
         return;
       }
       setFile(selectedFile);
@@ -191,7 +191,7 @@ const DocumentExplanation = () => {
                 <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📄</div>
                 <input 
                   type="file" 
-                  accept=".pdf" 
+                  accept=".pdf,image/*" 
                   onChange={handleFileChange} 
                   className="form-control mb-2" 
                   id="pdfUpload"

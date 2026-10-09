@@ -4,6 +4,38 @@ const User = require('../models/User');
 const notificationService = require('../services/notificationService');
 const auditLogService = require('../services/auditLogService');
 
+const checkCalendarConstraints = (dateString, timeString) => {
+  const reqDate = new Date(dateString);
+  const dayOfWeekStr = reqDate.toLocaleDateString('en-US', { weekday: 'long' });
+
+  if (dayOfWeekStr === 'Sunday') {
+    return 'Appointments cannot be booked on Sundays.';
+  }
+
+  // Hardcoded India public holidays (MM-DD)
+  const holidays = [
+    '01-26', // Republic Day
+    '08-15', // Independence Day
+    '10-02', // Gandhi Jayanti
+    '12-25', // Christmas
+    '01-01'  // New Year
+  ];
+  
+  const formattedDate = `${String(reqDate.getMonth() + 1).padStart(2, '0')}-${String(reqDate.getDate()).padStart(2, '0')}`;
+  
+  if (holidays.includes(formattedDate)) {
+    return 'Appointments cannot be booked on public holidays.';
+  }
+  
+  if (timeString) {
+    if (timeString < '09:00' || timeString >= '19:00') {
+      return 'Appointments cannot be booked between 7 PM and 9 AM.';
+    }
+  }
+  
+  return null;
+};
+
 exports.createAppointment = async (req, res) => {
   try {
     const { lawyerId, legalMatterId, appointmentType, meetingMode, preferredDate, preferredTime, purpose } = req.body;
@@ -11,6 +43,11 @@ exports.createAppointment = async (req, res) => {
     // Validate past dates (simple backend check)
     if (new Date(preferredDate) < new Date(new Date().setHours(0,0,0,0))) {
       return res.status(400).json({ message: 'Cannot book an appointment in the past.' });
+    }
+
+    const constraintError = checkCalendarConstraints(preferredDate, preferredTime);
+    if (constraintError) {
+      return res.status(400).json({ message: constraintError });
     }
 
     // Verify matter belongs to citizen
@@ -146,6 +183,14 @@ exports.getAppointmentDetails = async (req, res) => {
 exports.acceptAppointment = async (req, res) => {
   try {
     const { confirmedDate, confirmedTime, notes } = req.body;
+    
+    if (confirmedDate) {
+      const constraintError = checkCalendarConstraints(confirmedDate, confirmedTime);
+      if (constraintError) {
+        return res.status(400).json({ message: constraintError });
+      }
+    }
+
     const appointment = await Appointment.findOneAndUpdate(
       { _id: req.params.id, lawyerId: req.user.id },
       { status: 'Accepted', confirmedDate, confirmedTime, notes },

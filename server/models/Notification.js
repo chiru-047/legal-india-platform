@@ -8,7 +8,7 @@ const notificationSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['APPOINTMENT_REMINDER', 'DEADLINE_ALERT', 'GENERAL', 'NEW_APPOINTMENT_REQUEST', 'SYSTEM_ALERT', 'APPOINTMENT_ACCEPTED'],
+    enum: ['APPOINTMENT_REMINDER', 'DEADLINE_ALERT', 'GENERAL', 'NEW_APPOINTMENT_REQUEST', 'SYSTEM_ALERT', 'APPOINTMENT_ACCEPTED', 'DOCUMENT_VIEWED', 'DOCUMENT_SHARED'],
     default: 'GENERAL'
   },
   message: {
