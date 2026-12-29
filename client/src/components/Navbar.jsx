@@ -61,7 +61,7 @@ const Navbar = () => {
         </Link>
         <ul className="navbar-menu">
           <li><Link to="/">Home</Link></li>
-          <li><Link to="/lawyers">Find a Lawyer</Link></li>
+          {isAuthenticated && <li><Link to="/lawyers">Find a Lawyer</Link></li>}
           <li><Link to="/about">About</Link></li>
           
           {isAuthenticated ? (

@@ -24,9 +24,12 @@ const CitizenAppointments = React.lazy(() => import('./pages/CitizenAppointments
 const Calendar = React.lazy(() => import('./pages/Calendar'));
 const AppointmentDetail = React.lazy(() => import('./pages/AppointmentDetail'));
 const GlobalSearch = React.lazy(() => import('./pages/GlobalSearch'));
+const Messages = React.lazy(() => import('./pages/Messages'));
 const MyLegalMatters = React.lazy(() => import('./pages/MyLegalMatters'));
 const LegalMatterDetail = React.lazy(() => import('./pages/LegalMatterDetail'));
 const CourtOrders = React.lazy(() => import('./pages/CourtOrders'));
+const VideoCall = React.lazy(() => import('./pages/VideoCall'));
+const VideoConsultations = React.lazy(() => import('./pages/VideoConsultations'));
 const Documents = React.lazy(() => import('./pages/Documents'));
 const AIAssistant = React.lazy(() => import('./pages/AIAssistant'));
 const DocumentExplanation = React.lazy(() => import('./pages/DocumentExplanation'));
@@ -105,6 +108,8 @@ function App() {
                   <Route path="calendar" element={<Calendar />} />
                   <Route path="appointments" element={<CitizenAppointments />} />
                   <Route path="search" element={<GlobalSearch />} />
+                  <Route path="messages" element={<Messages />} />
+                  <Route path="video-consultations" element={<VideoConsultations />} />
                   <Route path="appointments/:id" element={<AppointmentDetail />} />
                   <Route path="legal-matters" element={<MyLegalMatters />} />
                   <Route path="legal-matters/:id" element={<LegalMatterDetail />} />
@@ -116,6 +121,7 @@ function App() {
                   <Route path="profile" element={<Profile />} />
                   <Route path="saved-lawyers" element={<SavedLawyers />} />
                   <Route path="security" element={<AccountSecurity />} />
+                  <Route path="video-call/:caseId" element={<VideoCall />} />
                 </Route>
 
                 {/* Lawyer Routes */}
@@ -140,6 +146,8 @@ function App() {
                   <Route path="calendar" element={<Calendar />} />
                   <Route path="appointments" element={<LawyerAppointments />} />
                   <Route path="search" element={<GlobalSearch />} />
+                  <Route path="messages" element={<Messages />} />
+                  <Route path="video-consultations" element={<VideoConsultations />} />
                   <Route path="appointments/:id" element={<AppointmentDetail />} />
                   <Route path="clients" element={<ClientDirectory />} />
                   <Route path="clients/:id" element={<ClientDetail />} />
@@ -147,6 +155,7 @@ function App() {
                   <Route path="matters/:id" element={<LegalMatterDetail />} />
                   <Route path="shared-documents" element={<SharedDocuments />} />
                   <Route path="profile" element={<LawyerProfile />} />
+                  <Route path="video-call/:caseId" element={<VideoCall />} />
                 </Route>
                 {/* Admin Routes */}
                 <Route 

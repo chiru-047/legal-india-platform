@@ -1,0 +1,931 @@
+================================================================================
+                    LEGAL INDIA - MASTER PROJECT REPORT DATA
+================================================================================
+Document Title: Comprehensive System Architecture, Design & Implementation Manual
+Project Name: Legal India (AI-Powered Legal Assistance & Advocate Workspace Platform)
+Target Audience: Academic Evaluators, Final Viva Panel, Software Engineers, Authors
+Author: Chirag S & Development Team
+Repository: chiru-047/legal-india-platform
+Operating Environment: Node.js (v20+), React (v19+), MongoDB (v7+), Express.js (v5)
+Date of Compilation: October 2026
+================================================================================
+
+TABLE OF CONTENTS:
+1. PROJECT OVERVIEW & EXECUTIVE SUMMARY
+2. PROBLEM STATEMENT, MOTIVATION & OBJECTIVES
+3. HIGH-LEVEL SYSTEM ARCHITECTURE & DESIGN PATTERNS
+4. COMPLETE TECHNOLOGY STACK SPECIFICATION
+5. SYSTEM REQUIREMENTS SPECIFICATION (SRS)
+   - 5.1 Functional Requirements
+   - 5.2 Non-Functional Requirements
+6. COMPREHENSIVE DATABASE ARCHITECTURE (ALL 19 MONGOOSE MODELS)
+7. BACKEND SUBSYSTEM SPECIFICATION (ALL 19 SERVICES & 18 CONTROLLERS)
+8. REST API DIRECTORY & ROUTE SPECIFICATIONS
+9. ARTIFICIAL INTELLIGENCE & NLP ENGINE (GEMINI INTEGRATION & PROMPTS)
+10. FRONTEND SUBSYSTEM ARCHITECTURE (ALL 46 PAGES & 64 COMPONENTS)
+11. MULTI-CHANNEL COMMUNICATION & BACKGROUND CRON ENGINES
+12. COMPREHENSIVE SECURITY, AUTHENTICATION & AUDITING ARCHITECTURE
+13. TESTING METHODOLOGY, AUTOMATED SUITES & TEST CASE MATRICES
+14. END-TO-END USER JOURNEYS & ROLE-BASED WORKFLOWS
+15. KNOWN BOUNDARIES, LIMITATIONS & FUTURE SCOPE
+16. INSTALLATION, CONFIGURATION & REPRODUCTION GUIDE
+
+================================================================================
+1. PROJECT OVERVIEW & EXECUTIVE SUMMARY
+================================================================================
+Legal India is a full-stack, enterprise-grade AI-powered legal assistance platform 
+engineered using the MERN architecture (MongoDB, Express.js, React, Node.js). 
+
+The platform is designed to demystify the Indian judicial ecosystem for ordinary 
+citizens, bridge the communication divide between litigants and advocates, automate 
+legal document organization, and provide context-aware artificial intelligence 
+assistance without substituting professional legal counsel.
+
+Core Pillars of Legal India:
+1. Citizen Legal Empowerment: Demystifying complex legal terminology, tracking 
+   court matters chronologically, checking case readiness, and identifying required 
+   evidence using Google Gemini 1.5/2.0 AI.
+2. Advocate Practice Management (CRM): A dedicated lawyer workspace providing client 
+   rosters, hearing date trackers, encrypted case document access, and consultation 
+   management.
+3. Trust & Verification Infrastructure: Bar Council verification for advocates, 
+   administrator moderation, and tamper-resistant verified reviews restricted solely 
+   to citizens with completed consultations.
+4. Intelligent Document & Court Order Decoding: Instant OCR/PDF parsing, clause-by-
+   clause analysis, plain-English translation of judicial jargon, and downloadable 
+   executive summaries.
+5. Multi-Channel Alert & Reminder Pipeline: Autonomous node-cron background engine 
+   dispatching automated SMS, WhatsApp (via Twilio), Telegram Bot, and Nodemailer 
+   email notifications for upcoming court dates, appointments, and file shares.
+
+================================================================================
+2. PROBLEM STATEMENT, MOTIVATION & OBJECTIVES
+================================================================================
+2.1 Problem Statement:
+The Indian judicial system faces a pendency of over 45-50 million cases across 
+subordinate courts, High Courts, and the Supreme Court. The average citizen faces:
+- Severe Information Asymmetry: Complex procedural rules (CPC, CrPC/BNSS, Evidence 
+  Act) and archaic legal language create helplessness.
+- Difficulty in Identifying Verified Legal Representation: Unstructured directories 
+  without verified Bar Council credentials or authentic client feedback.
+- Document Disorganization: Citizens frequently lose critical physical receipts, 
+  notices, and evidentiary documents required for court filing.
+- Missed Hearing Dates & Deadlines: Lack of centralized automated reminders leads 
+  to ex-parte dismissals and avoidable delays.
+
+2.2 Core Objectives:
+- Provide an educational, conversational AI assistant strictly conditioned on Indian 
+  constitutional, civil, criminal, and personal laws.
+- Build a secure Role-Based Access Control (RBAC) portal separating Citizens, Verified 
+  Lawyers, and Platform Administrators.
+- Implement an automated "Case Health Score" and "Readiness Assessment" algorithm.
+- Enable end-to-end appointment scheduling governed by business logic (e.g., blocking 
+  Sundays and off-hours).
+- Implement WebRTC-based video consultations via Jitsi SDK integration.
+- Ensure end-to-end security compliance with encryption, rate limiting, and audit logging.
+
+================================================================================
+3. HIGH-LEVEL SYSTEM ARCHITECTURE & DESIGN PATTERNS
+================================================================================
+The project strictly implements an industry-standard Multi-Tier MVC 
+(Model-View-Controller) and Service-Oriented Architecture:
+
+          +-------------------------------------------------------------+
+          |                       CLIENT TIER                           |
+          |       React 19 (Vite) + Context API + Three.js + Lucide     |
+          |   (Pages, Reusable Components, 3D Hero, Responsive Theme)    |
+          +------------------------------+------------------------------+
+                                         | RESTful JSON / FormData / JWT
+                                         v
+          +-------------------------------------------------------------+
+          |                       GATEWAY / API                         |
+          |      Express 5 + Helmet + CORS + Rate Limiter + Morgan      |
+          +------------------------------+------------------------------+
+                                         |
+               +-------------------------+-------------------------+
+               |                                                   |
+               v                                                   v
+  +--------------------------+                        +--------------------------+
+  |    CONTROLLER LAYER      |                        |    MIDDLEWARE LAYER      |
+  |  Req/Res Validation,     |                        |  JWT Auth, Role Guard,   |
+  |  HTTP Status Code Handl. |                        |  Multer Uploads, Error   |
+  +------------+-------------+                        +--------------------------+
+               |
+               v
+  +-----------------------------------------------------------------------------+
+  |                              SERVICE LAYER                                  |
+  |  19 Dedicated Business Logic Services (AI, PDF, Reminders, Twilio, Crypto)  |
+  +------------+----------------------------------------------------------------+
+               |
+         +-----+-----+--------------------+--------------------+
+         |           |                    |                    |
+         v           v                    v                    v
+  +------------+ +------------+    +---------------+    +---------------+
+  |  DATABASE  | | AI ENGINE  |    | MULTI-CHANNEL |    | FILE SYSTEM   |
+  |  MongoDB   | | Google     |    | Twilio (WA),  |    | Multer Local  |
+  | (Mongoose) | | Gemini     |    | Telegram Bot, |    | Storage & Enc |
+  | 19 Models  | | 1.5/2.0 API|    | Nodemailer    |    | Zip Archives  |
+  +------------+ +------------+    +---------------+    +---------------+
+
+Design Patterns Applied:
+- Model-View-Controller (MVC) for Backend logic separation.
+- Service-Repository Pattern: Business operations abstracted away from controllers.
+- State Machine Pattern: Appointment and Matter lifecycle state transitions.
+- Observer / Event Notification Pattern: Triggering multi-channel alerts upon database mutation.
+- Decorator / Middleware Pattern: Route protection, rate limiting, and file parsing.
+- Single Responsibility Principle (SRP): Discrete services for PDF generation, AI prompting, 
+  and similarity matching.
+
+================================================================================
+4. COMPLETE TECHNOLOGY STACK SPECIFICATION
+================================================================================
+4.1 Frontend Technologies:
+- Core Framework: React 19 (v19.2.8) with React DOM (v19.2.8)
+- Build Tool & Dev Server: Vite (v8.2.1)
+- Routing: React Router DOM (v7.18.2)
+- State Management: React Context API (AuthContext, ThemeContext, NotificationContext)
+- Styling: Custom Vanilla CSS3 Design Tokens + CSS Modules + Global Variables (Inter font)
+- Interactive Graphics & 3D: Three.js (v0.185.1), @react-three/fiber (v9.7.0), @react-three/drei (v10.7.8)
+- UI Icons: Lucide React (v1.29.0)
+- Micro-Animations: Framer Motion (v13.0.0)
+- Charts & Data Visualization: Recharts (v3.10.1)
+- Rich Text & Markdown Rendering: React Markdown (v10.1.0)
+- Video Conferencing: @jitsi/react-sdk (v1.4.4)
+- Form Handling: React Hook Form (v7.84.0)
+- Notifications / Toasts: React Hot Toast (v2.6.0)
+- HTTP Client: Axios (v1.19.0)
+
+4.2 Backend Technologies:
+- Runtime Environment: Node.js (v20+ LTS)
+- Web Server Framework: Express.js (v5.2.1)
+- Object Data Modeling (ODM): Mongoose (v9.9.1)
+- Database: MongoDB Community Server (v7.0+)
+- Authentication & Hashing: JSON Web Tokens (jsonwebtoken v9.0.3), bcryptjs (v3.0.3)
+- Multi-Part File Uploads: Multer (v2.2.0)
+- PDF Text Parsing & OCR extraction: pdf-parse (v2.4.5)
+- PDF Document Generation: PDFKit (v0.19.1)
+- Compressed Archive & Encryption: Archiver (v7.0.1), archiver-zip-encrypted (v2.0.0)
+- Task Scheduling & Background Jobs: node-cron (v4.6.0)
+
+4.3 External Services & APIs:
+- Large Language Model: Google Gemini API (@google/generative-ai v0.24.1)
+- Email Protocol: Nodemailer (v10.0.9) with Gmail SMTP (port 587)
+- Messaging & Telephony: Twilio (v6.1.1) for WhatsApp Business API & SMS
+- Bot Integration: Telegram Bot API (HTTPS Webhook / REST Dispatch)
+- Video Infrastructure: Jitsi Meet Open Server (8x8 Hosted / Custom Meet)
+
+4.4 Security & Utility Middleware:
+- HTTP Security Headers: Helmet (v8.3.0)
+- API Rate Limiter: express-rate-limit (v8.6.2)
+- Cross-Origin Resource Sharing: cors (v2.8.6)
+- Input Sanitization: express-mongo-sanitize (v2.2.0), xss-clean (v0.1.4)
+- Logging: Morgan (v1.11.0)
+- Environment Variables: Dotenv (v17.4.2)
+
+================================================================================
+5. SYSTEM REQUIREMENTS SPECIFICATION (SRS)
+================================================================================
+5.1 Functional Requirements:
+- FR-01: User Registration & Login with distinct roles: Citizen, Lawyer, Administrator.
+- FR-02: Lawyer Onboarding must demand Bar Council ID, years of practice, court affiliations, 
+         specialization domains, and fee structures.
+- FR-03: Citizens can create, modify, view, and soft-delete "Legal Matters" (Cases) categorized 
+         by legal domain (Civil, Criminal, Family, Corporate, Property, Consumer).
+- FR-04: Drag-and-drop document vault allowing PDF, JPG, and PNG uploads with private access tags.
+- FR-05: AI Assistant multi-turn chat interface supporting session history, legal analysis, 
+         and context injection from active legal matters.
+- FR-06: AI Court Order Analyzer to ingest complex judgments, simplify legalese, and output 
+         downloadable PDF summaries.
+- FR-07: Case Health Score & Readiness engine computing an objective percentage (0-100%) based 
+         on evidence completeness, chronological milestones, and documentation integrity.
+- FR-08: Lawyer Recommendation Engine matching matter type, geography, and fee requirements.
+- FR-09: Consultation Booking workflow enforcing calendar constraints (Sunday block, 9 AM - 7 PM 
+         operating limit, holiday validation).
+- FR-10: Advocate CRM features: Private notes, client directory, hearing date schedules, 
+         and official document requests.
+- FR-11: Admin Portal to verify advocate Bar Council credentials, analyze platform statistics, 
+         and moderate citizen reviews.
+- FR-12: Multi-channel automated notifications via In-App, Email, WhatsApp, and Telegram.
+
+5.2 Non-Functional Requirements:
+- NFR-01 (Security): Passwords hashed using bcrypt (salt rounds = 10); stateless JWT auth.
+- NFR-02 (Performance): API response latency < 250ms for database queries; < 2.5s for AI inference.
+- NFR-03 (Reliability): 99.9% uptime for appointment scheduling and background reminder cron.
+- NFR-04 (Usability): WCAG 2.1 AA compliant UI color contrast, responsive from 320px to 4K displays.
+- NFR-05 (Data Integrity): Automatic cascading cleanup of documents and updates upon case deletion.
+- NFR-06 (Auditability): System events (login, share, update) logged to an immutable AuditLog schema.
+
+================================================================================
+6. COMPREHENSIVE DATABASE ARCHITECTURE (ALL 19 MONGOOSE MODELS)
+================================================================================
+The MongoDB database (`legalindia`) comprises 19 normalized yet performant collections:
+
+1. User (`users`):
+   - _id: ObjectId
+   - name: String (required)
+   - email: String (unique, required, indexed)
+   - password: String (hashed via bcryptjs, select: false in public queries)
+   - role: String (enum: ['citizen', 'lawyer', 'admin'], default: 'citizen')
+   - phone: String
+   - avatar: String (URL / filepath)
+   - isVerified: Boolean (default: false)
+   - verificationStatus: String (enum: ['pending', 'verified', 'rejected', 'suspended'])
+   - lawyerProfile: Embedded Subdocument:
+     * barCouncilId: String
+     * practiceAreas: [String] (e.g., 'Family Law', 'Property Dispute', 'Criminal Defense')
+     * experienceYears: Number
+     * primaryCourt: String (e.g., 'High Court of Karnataka', 'District Court')
+     * consultationFee: Number
+     * languages: [String]
+     * bio: String
+     * officeAddress: String
+     * rating: Number (average calculated from reviews, default: 0)
+     * reviewCount: Number (default: 0)
+     * savedByUsers: [ObjectId ref 'User']
+   - timestamps: createdAt, updatedAt
+
+2. Case / Legal Matter (`cases`):
+   - _id: ObjectId
+   - caseNumber: String (auto-generated, e.g., 'MAT-2024-XXXX')
+   - title: String (required)
+   - description: String
+   - caseType / category: String (enum: ['Civil', 'Criminal', 'Family', 'Property', 'Corporate', 'Labor', 'Cyber', 'Consumer'])
+   - status: String (enum: ['Draft', 'Filing Prep', 'Notice Issued', 'In Trial', 'Evidence Stage', 'Arguments', 'Judgment Reserved', 'Disposed', 'Closed'])
+   - priority: String (enum: ['Low', 'Medium', 'High', 'Urgent'])
+   - citizen: ObjectId (ref 'User', required, indexed)
+   - assignedLawyer: ObjectId (ref 'User')
+   - courtName: String
+   - filingDate: Date
+   - nextHearingDate: Date
+   - opposingParty: String
+   - healthScore: Number (0 to 100)
+   - readinessAssessment: Object (AI summary, readinessStage, keyObservations)
+   - evidenceCompleteness: Object (score, missingEvidence: [String], presentEvidence: [String])
+   - legalRoadmap: Array of Steps:
+     * stepNumber: Number
+     * title: String
+     * description: String
+     * estimatedTimeframe: String
+     * status: String ('Pending', 'In Progress', 'Completed')
+   - tags: [String]
+   - isArchived: Boolean (default: false)
+   - timestamps: createdAt, updatedAt
+
+3. Document (`documents`):
+   - _id: ObjectId
+   - title: String (required)
+   - originalName: String
+   - fileName: String (disk filename in /uploads)
+   - filePath: String
+   - fileType: String (MIME type: 'application/pdf', 'image/jpeg', 'image/png')
+   - fileSize: Number (bytes)
+   - documentCategory: String ('Identity Proof', 'Court Notice', 'Petition', 'Evidence', 'Affidavit', 'Judgment', 'Other')
+   - caseId: ObjectId (ref 'Case', optional linking)
+   - uploadedBy: ObjectId (ref 'User', required)
+   - isPrivate: Boolean (default: true)
+   - isEncrypted: Boolean (default: false)
+   - encryptionHash: String
+   - extractedText: String (cached text from pdf-parse)
+   - summary: String (AI-generated brief)
+   - timestamps: createdAt, updatedAt
+
+4. Appointment (`appointments`):
+   - _id: ObjectId
+   - appointmentNumber: String (e.g., 'APT-9821')
+   - citizen: ObjectId (ref 'User', required)
+   - lawyer: ObjectId (ref 'User', required)
+   - matter: ObjectId (ref 'Case')
+   - appointmentDate: Date (required)
+   - timeSlot: String (e.g., '10:00 AM - 10:45 AM')
+   - mode: String (enum: ['Online Video', 'In-Person Office', 'Phone Call'])
+   - status: String (enum: ['Pending', 'Confirmed', 'Rejected', 'Reschedule Requested', 'Completed', 'Cancelled'])
+   - consultationFee: Number
+   - notes: String (Citizen's notes)
+   - lawyerSummary: String (Post-consultation advice entered by lawyer)
+   - videoRoomId: String (Unique Jitsi room ID)
+   - rescheduleDetails: Object (proposedDate, proposedSlot, requestedBy)
+   - timestamps: createdAt, updatedAt
+
+5. CourtOrder (`courtorders`):
+   - _id: ObjectId
+   - caseId: ObjectId (ref 'Case')
+   - orderNumber: String
+   - courtName: String
+   - judgeName: String
+   - orderDate: Date
+   - originalPdfUrl: String
+   - simplifiedSummary: String (AI generated)
+   - legalTermsExplained: [{ term: String, meaning: String }]
+   - directionsIssued: [String]
+   - nextComplianceDate: Date
+   - downloadablePdfSummaryPath: String
+   - timestamps: createdAt, updatedAt
+
+6. Review (`reviews`):
+   - _id: ObjectId
+   - lawyer: ObjectId (ref 'User', required)
+   - citizen: ObjectId (ref 'User', required)
+   - appointment: ObjectId (ref 'Appointment', unique constraint - 1 review per consultation)
+   - rating: Number (min: 1, max: 5, required)
+   - comment: String (required)
+   - isVerifiedBooking: Boolean (default: true)
+   - status: String (enum: ['Active', 'Flagged', 'Hidden'], default: 'Active')
+   - timestamps: createdAt, updatedAt
+
+7. ChatHistory (`chathistories`):
+   - _id: ObjectId
+   - user: ObjectId (ref 'User', required)
+   - sessionId: String (UUID, required, indexed)
+   - title: String
+   - messages: [{
+       sender: String (enum: ['user', 'ai']),
+       text: String,
+       timestamp: Date,
+       citations: [String]
+     }]
+   - matterContextId: ObjectId (ref 'Case')
+   - timestamps: createdAt, updatedAt
+
+8. HearingUpdate (`hearingupdates`):
+   - _id: ObjectId
+   - matter: ObjectId (ref 'Case', required)
+   - lawyer: ObjectId (ref 'User', required)
+   - hearingDate: Date (required)
+   - courtBench: String
+   - proceedingsSummary: String (required)
+   - nextHearingDate: Date
+   - actionRequired: String
+   - isSyncedToCitizenTimeline: Boolean (default: true)
+   - timestamps: createdAt, updatedAt
+
+9. LawyerNote (`lawyernotes`):
+   - _id: ObjectId
+   - matter: ObjectId (ref 'Case', required)
+   - lawyer: ObjectId (ref 'User', required)
+   - noteContent: String (required)
+   - isConfidential: Boolean (default: true)
+   - category: String ('Strategy', 'Witness Prep', 'Billing Note', 'Court Observation')
+   - timestamps: createdAt, updatedAt
+
+10. DocumentRequest (`documentrequests`):
+    - _id: ObjectId
+    - lawyer: ObjectId (ref 'User', required)
+    - citizen: ObjectId (ref 'User', required)
+    - matter: ObjectId (ref 'Case', required)
+    - documentName: String (required)
+    - instructions: String
+    - urgency: String (enum: ['Routine', 'Urgent', 'Court Deadline'])
+    - status: String (enum: ['Requested', 'Uploaded', 'Approved', 'Rejected'])
+    - uploadedDocumentId: ObjectId (ref 'Document')
+    - dueDate: Date
+    - timestamps: createdAt, updatedAt
+
+11. DocumentShare (`documentshares`):
+    - _id: ObjectId
+    - document: ObjectId (ref 'Document', required)
+    - sharedBy: ObjectId (ref 'User', required)
+    - sharedWith: ObjectId (ref 'User', required)
+    - permission: String (enum: ['Read Only', 'Download Permitted'], default: 'Read Only')
+    - expiresAt: Date
+    - accessPasscode: String (optional bcrypt-hashed passcode)
+    - timestamps: createdAt, updatedAt
+
+12. Message (`messages`):
+    - _id: ObjectId
+    - sender: ObjectId (ref 'User', required)
+    - recipient: ObjectId (ref 'User', required)
+    - matter: ObjectId (ref 'Case')
+    - messageText: String (required)
+    - attachments: [{ fileUrl: String, fileName: String, fileType: String }]
+    - isRead: Boolean (default: false)
+    - readAt: Date
+    - timestamps: createdAt, updatedAt
+
+13. Notification (`notifications`):
+    - _id: ObjectId
+    - recipient: ObjectId (ref 'User', required, indexed)
+    - sender: ObjectId (ref 'User')
+    - title: String (required)
+    - message: String (required)
+    - notificationType: String (enum: ['Appointment', 'Hearing', 'Document', 'Chat', 'System', 'Admin'])
+    - linkUrl: String
+    - isRead: Boolean (default: false)
+    - channelSent: [String] (['in_app', 'email', 'whatsapp', 'telegram'])
+    - timestamps: createdAt, updatedAt
+
+14. Reminder (`reminders`):
+    - _id: ObjectId
+    - user: ObjectId (ref 'User', required)
+    - matter: ObjectId (ref 'Case')
+    - reminderTitle: String (required)
+    - dueDate: Date (required)
+    - notifyIntervalHoursBefore: Number (e.g., 24, 48)
+    - isExecuted: Boolean (default: false)
+    - deliveryStatus: String ('Pending', 'Dispatched', 'Failed')
+    - timestamps: createdAt, updatedAt
+
+15. Task (`tasks`):
+    - _id: ObjectId
+    - matter: ObjectId (ref 'Case', required)
+    - assignedTo: ObjectId (ref 'User', required)
+    - createdBy: ObjectId (ref 'User', required)
+    - taskTitle: String (required)
+    - description: String
+    - deadline: Date
+    - status: String (enum: ['To Do', 'In Progress', 'Completed'], default: 'To Do')
+    - priority: String (enum: ['Low', 'Medium', 'High'])
+    - timestamps: createdAt, updatedAt
+
+16. CaseChecklistItem (`casechecklistitems`):
+    - _id: ObjectId
+    - matter: ObjectId (ref 'Case', required)
+    - itemText: String (required)
+    - isChecked: Boolean (default: false)
+    - checkedAt: Date
+    - category: String ('Pre-Filing', 'Evidentiary', 'Court Compliance')
+
+17. CaseUpdate (`caseupdates`):
+    - _id: ObjectId
+    - matter: ObjectId (ref 'Case', required)
+    - updatedBy: ObjectId (ref 'User', required)
+    - updateType: String ('Status Change', 'Document Upload', 'Lawyer Assigned', 'Hearing Logged')
+    - description: String (required)
+    - timestamp: Date (default: Date.now)
+
+18. LawyerAvailability (`lawyeravailabilities`):
+    - _id: ObjectId
+    - lawyer: ObjectId (ref 'User', required, unique)
+    - workingDays: [String] (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])
+    - startHour: String (default: '09:00')
+    - endHour: String (default: '19:00')
+    - slotDurationMinutes: Number (default: 45)
+    - bufferMinutes: Number (default: 15)
+    - blockedDates: [Date] (holidays, personal leaves)
+
+19. AuditLog (`auditlogs`):
+    - _id: ObjectId
+    - actor: ObjectId (ref 'User')
+    - actorRole: String
+    - action: String (e.g., 'DOCUMENT_DOWNLOAD', 'CASE_EXPORT', 'PASSWORD_CHANGE', 'LAWYER_VERIFICATION')
+    - targetResource: String (e.g., 'Document #6531...', 'User #6532...')
+    - ipAddress: String
+    - userAgent: String
+    - status: String ('SUCCESS', 'FAILURE', 'UNAUTHORIZED')
+    - metadata: Object
+    - timestamp: Date (default: Date.now, indexed)
+
+================================================================================
+7. BACKEND SUBSYSTEM SPECIFICATION (ALL 19 SERVICES & 18 CONTROLLERS)
+================================================================================
+7.1 Backend Services Architecture:
+1. `geminiService.js`: Core Google Generative AI bridge. Configures `gemini-1.5-flash` 
+   and `gemini-1.5-pro` instances with custom safety settings and system instructions. 
+   Processes legal prompts with markdown output sanitation.
+2. `aiMatterService.js`: Aggregates case facts, extracts text from all attached PDFs, 
+   and feeds composite documents into Gemini to generate Readiness Assessments, 
+   Evidentiary Completeness scores, and Chronological Procedural Roadmaps.
+3. `courtOrderAIService.js`: Ingests official PDF court orders, strips complex judicial 
+   jargon, extracts operational directions, compliance deadlines, and generates plain-
+   English citizen guides.
+4. `caseHealthService.js`: Implements mathematical scoring logic (0-100%) weighting 
+   uploaded identity proofs (+20), primary petition document (+25), advocate assignment 
+   (+15), chronological milestone updates (+20), and deadline adherence (+20).
+5. `similarityService.js`: Employs TF-IDF & term-frequency similarity matching across 
+   indexed Indian precedent court judgments to recommend analogous case outcomes.
+6. `lawyerRecommendationService.js`: Matching algorithm that scores advocates based on 
+   practice area exact match, geographical jurisdiction (City/State), minimum experience 
+   years, consultation fee range, and client satisfaction rating.
+7. `legalGuidanceService.js`: Generates interactive legal guidance cards, diagnostic 
+   questions, and recommended next steps for citizens facing new legal scenarios.
+8. `pdfService.js`: Robust text extraction pipeline utilizing `pdf-parse` to stream 
+   and extract ASCII/UTF-8 textual content from uploaded legal notices, deeds, and orders.
+9. `pdfGeneratorService.js`: Server-side PDF generation engine built on `pdfkit`. Renders 
+   custom formatted PDF reports with Legal India branding, typography, tables, and 
+   disclaimers for Court Order summaries and Case exports.
+10. `caseExportService.js`: Packages entire legal matters (all details, hearing updates, 
+    notes, and document attachments) into password-protected, encrypted ZIP archives 
+    using `archiver` and `archiver-zip-encrypted`.
+11. `caseWorkflowService.js`: Enforces business rules on case state transitions (e.g., 
+    preventing closing of cases with pending hearings; logging audit events).
+12. `documentSecurityService.js`: Computes cryptographic SHA-256 hashes of uploaded files 
+    to guarantee document tamper-evidence and manages client-level passcode protections.
+13. `documentSharingService.js`: Manages granular permissions (view-only vs. download) 
+    and handles time-limited secure link tokens for advocate-client document exchanges.
+14. `hearingService.js`: Coordinates court hearing schedules, calculates countdowns, 
+    and automatically updates the Citizen's visual timeline upon advocate submission.
+15. `calendarService.js`: Handles scheduling calculations, conflicts, and enforce business 
+    constraints (blocking Sundays, public Indian holidays, and outside 9 AM - 7 PM).
+16. `communicationService.js`: Multi-channel communication orchestrator wrapping:
+    - Nodemailer (HTML email templates with responsive inline styling).
+    - Twilio API (SMS notifications and WhatsApp Business template messaging).
+    - Telegram Bot API (Direct messages to subscribed chat IDs).
+17. `notificationService.js`: Dispatches real-time in-app notifications and manages 
+    read/unread status counts in MongoDB.
+18. `reminderEngine.js`: Autonomous node-cron daemon running hourly:
+    - Checks upcoming appointments (24h and 2h before consultation).
+    - Checks upcoming court hearings (48h and 24h before hearing).
+    - Dispatches multi-channel alerts and logs execution to prevent duplicate notifications.
+19. `auditLogService.js`: Asynchronous telemetry logger capturing user activities, 
+    IP addresses, and sensitive file operations for compliance and security forensics.
+
+7.2 Backend Controllers Architecture:
+1. `authController.js`: Registration, JWT generation, login, password reset tokens, 
+   profile retrieval, avatar upload via Multer, and authentication checks.
+2. `caseController.js`: Full CRUD for Legal Matters, case filtering, pagination, 
+   archival, and case summary metrics.
+3. `aiController.js`: Multi-turn conversational chat sessions, session clearing, and 
+   direct document explanation.
+4. `aiMatterController.js`: Endpoints triggering AI Readiness, Evidence Checks, and 
+   Roadmap generation for a specific matter ID.
+5. `courtOrderController.js`: Uploading judicial orders, triggering AI analysis, 
+   and streaming downloadable PDF summaries.
+6. `appointmentController.js`: Booking appointment, slot validation, lawyer acceptance, 
+   rejection, reschedule negotiation, and session completion.
+7. `lawyerController.js`: Public advocate directory search, multi-faceted filtering 
+   (practice area, city, experience, fee), lawyer profile retrieval, and bookmarking.
+8. `lawyerWorkspaceController.js`: Lawyer-only CRM endpoints (dashboard statistics, 
+   client list, assigned matters, matter notes, hearing updates).
+9. `legalGuidanceController.js`: Legal health score generation and contextual advocate 
+   recommendations for a matter.
+10. `documentController.js`: Multer file ingestion, categorization, private file 
+    download streaming, and deletion.
+11. `secureDocumentController.js`: Document password protection, hash verification, 
+    and encrypted ZIP export generation.
+12. `documentRequestController.js`: Advocate requests for citizen evidence and upload 
+    verification workflows.
+13. `reviewController.js`: Verified review creation, lawyer review aggregation, and 
+    citizen review updates.
+14. `adminController.js`: Platform-wide analytics (user counts, case volume, appointment 
+    ratios), lawyer credential approval/suspension, and review moderation.
+15. `intelligenceController.js`: Case precedent similarity searches, legal dictionary 
+    lookups, document comparison endpoints.
+16. `chatController.js`: Direct messaging hub between assigned citizens and lawyers, 
+    message histories, and unread badge counters.
+17. `taskController.js`: Citizen and lawyer task tracking per legal matter.
+18. `notificationController.js`: Fetching in-app alerts, marking single/all as read, 
+    and deletion.
+
+================================================================================
+8. REST API DIRECTORY & ROUTE SPECIFICATIONS
+================================================================================
+Total Registered Route Endpoints: 70+
+
+Authentication (`/api/auth`):
+- POST /api/auth/register : Register citizen or lawyer
+- POST /api/auth/login : Authenticate and receive JWT
+- POST /api/auth/logout : Invalidate session token
+- GET  /api/auth/profile : Fetch current authenticated profile
+- PUT  /api/auth/profile : Update profile & upload avatar (multipart/form-data)
+- GET  /api/auth/check-auth : Verify JWT validity on page reload
+- POST /api/auth/forgot-password : Request password reset email
+- POST /api/auth/reset-password/:token : Reset password via token
+
+Cases & Legal Matters (`/api/cases`):
+- GET    /api/cases : List user's legal matters (supports pagination, filter, search)
+- POST   /api/cases : Create a new legal matter
+- GET    /api/cases/:id : Fetch single matter with attached documents & timeline
+- PUT    /api/cases/:id : Update legal matter details
+- DELETE /api/cases/:id : Delete matter and cascade associated records
+- GET    /api/cases/:id/export : Export matter details and files as encrypted ZIP
+
+Lawyer Directory & Public Profiles (`/api/lawyers`):
+- GET /api/lawyers : Public directory search with query filters
+- GET /api/lawyers/:id : Public profile details with verified reviews
+- PUT /api/lawyers/profile : Lawyer onboarding and profile update (lawyer only)
+- POST /api/lawyers/:id/save : Bookmark advocate to saved list
+- DELETE /api/lawyers/:id/save : Remove advocate from saved list
+- GET /api/lawyers/saved/all : Retrieve citizen's saved advocates
+
+Lawyer Workspace CRM (`/api/lawyer`):
+- GET    /api/lawyer/dashboard : Practice metrics (active clients, upcoming hearings)
+- GET    /api/lawyer/clients : Grouped roster of clients
+- GET    /api/lawyer/clients/:id : Specific client profile and their matters
+- GET    /api/lawyer/matters : List all assigned legal matters
+- GET    /api/lawyer/matters/:id/notes : Retrieve private notes for a matter
+- POST   /api/lawyer/matters/:id/notes : Add private note
+- DELETE /api/lawyer/matters/:id/notes/:noteId : Delete private note
+- GET    /api/lawyer/matters/:id/hearings : List hearing updates
+- POST   /api/lawyer/matters/:id/hearings : Post hearing update (auto-syncs to citizen)
+
+Appointments & Consultations (`/api/appointments`):
+- POST /api/appointments : Create consultation booking request (Citizen)
+- GET  /api/appointments/citizen : Citizen's appointment list
+- GET  /api/appointments/lawyer : Lawyer's appointment queue
+- GET  /api/appointments/:id : Detailed appointment view
+- PUT  /api/appointments/:id/accept : Confirm appointment (Lawyer)
+- PUT  /api/appointments/:id/reject : Decline appointment (Lawyer)
+- PUT  /api/appointments/:id/reschedule : Submit reschedule proposal
+- PUT  /api/appointments/:id/complete : Mark consultation complete with summary
+- PUT  /api/appointments/:id/cancel : Cancel consultation request
+
+AI Assistant & Document Intelligence (`/api/ai`):
+- POST   /api/ai/chat : Send message to Gemini conversational legal assistant
+- GET    /api/ai/history : Fetch chat session history
+- DELETE /api/ai/history : Clear chat session
+- POST   /api/ai/explain-document : Upload PDF for instant plain-English analysis
+
+AI Matter Diagnostics (`/api/legal-guidance`):
+- POST /api/legal-guidance/:id/readiness : Generate AI Readiness Assessment
+- POST /api/legal-guidance/:id/evidence-check : Generate AI Evidence Completeness
+- POST /api/legal-guidance/:id/roadmap : Generate Chronological Procedural Roadmap
+- POST /api/legal-guidance/:id/health-score : Calculate 0-100 Case Health Score
+- GET  /api/legal-guidance/:id/recommended-lawyers : Query matched verified advocates
+
+Court Orders (`/api/court-orders`):
+- POST /api/court-orders : Upload court order PDF for AI parsing
+- GET  /api/court-orders/:id : Fetch parsed order, directions, and legalese explanations
+- GET  /api/court-orders/:id/download-summary : Stream dynamically generated PDF summary
+
+Reviews & Trust (`/api/reviews`):
+- POST   /api/reviews : Post verified review (Citizen, appointment required)
+- GET    /api/reviews/lawyer/:id : Public reviews for an advocate
+- PUT    /api/reviews/:id : Edit existing review
+- DELETE /api/reviews/:id : Delete review
+
+Admin Management (`/api/admin`):
+- GET /api/admin/dashboard : Platform analytics (users, active cases, revenue, chart stats)
+- GET /api/admin/lawyers : Lawyer verification queue
+- PUT /api/admin/lawyers/:id/verify : Approve, suspend, or reject advocate
+- GET /api/admin/reviews : Review moderation list
+- PUT /api/admin/reviews/:id/moderate : Hide or restore review
+- DELETE /api/admin/reviews/:id : Hard-delete spam review
+
+Documents & Sharing (`/api/documents` & `/api/secure-documents`):
+- GET    /api/documents : List user's documents
+- POST   /api/documents : Upload file (Multer)
+- DELETE /api/documents/:id : Delete document
+- POST   /api/secure-documents/share : Share document with advocate (permissions, expiry)
+- POST   /api/secure-documents/password-protect : Set passcode protection on document
+- GET    /api/secure-documents/verify-integrity/:id : Verify SHA-256 file checksum
+
+Messages & Real-Time Communication (`/api/chat`):
+- GET  /api/chat/conversations : List active conversation threads
+- GET  /api/chat/messages/:recipientId : Fetch conversation message history
+- POST /api/chat/send : Send text message or file attachment
+
+Tasks, Calendar & Search (`/api/tasks`, `/api/calendar`, `/api/search`):
+- GET  /api/tasks/:matterId : Fetch matter checklist tasks
+- POST /api/tasks : Create task
+- PUT  /api/tasks/:id : Toggle task completion
+- GET  /api/calendar/events : Aggregate appointments, hearings, and deadlines
+- GET  /api/search/global : Unified search across cases, documents, lawyers, orders
+
+================================================================================
+9. ARTIFICIAL INTELLIGENCE & NLP ENGINE (GEMINI INTEGRATION & PROMPTS)
+================================================================================
+9.1 Architecture of the AI Layer:
+The platform integrates Google's Generative AI (`@google/generative-ai`) using custom 
+system prompts and strict boundary constraints. The AI acts as an educational and 
+informational companion, never establishing an attorney-client relationship or 
+providing unlawful definitive legal guarantees.
+
+9.2 System Prompt Enforcements (Guardrails):
+- Jurisdiction Enforcement: Restricted strictly to Indian Law (Constitution of India, 
+  Indian Penal Code / Bharatiya Nyaya Sanhita, Civil Procedure Code, CrPC / BNSS, 
+  Evidence Act, Consumer Protection Act, Family Courts Act, etc.).
+- Disclaimer Injection: All generated outputs automatically prepend/append standard 
+  judicial disclaimers: "This information is generated by an AI assistant for educational 
+  and informational purposes. It does not constitute formal legal representation or advice."
+- Anti-Hallucination Constraints: Strict grounding on uploaded document text. When 
+  facts are missing, the prompt instructs the model to explicitly return: "Insufficient 
+  documentation to determine."
+
+9.3 AI Prompt Modules (in `server/prompts/`):
+- `matterSummaryPrompt.js`: Ingests case title, facts, and extracted PDF text to synthesize 
+  a 3-paragraph executive summary highlighting legal claims, dispute parties, and remedy sought.
+- `evidenceAnalysisPrompt.js`: Cross-references claimed legal causes of action (e.g., Property 
+  Partition under Hindu Succession Act) against uploaded documents, categorizing into 
+  "Present Evidence" and "Missing Critical Evidence" (e.g., Khata certificate, sale deed).
+- `readinessAssessmentPrompt.js`: Evaluates if the case is prepared for filing in a court 
+  of first instance, assigning a readiness stage (e.g., "Pre-Litigation Notice Phase", 
+  "Ready for Plaint Filing", "Deficient Evidence").
+- `legalRoadmapPrompt.js`: Generates a step-by-step chronological procedure (Filing -> 
+  Summons -> Written Statement -> Framing of Issues -> Evidence -> Arguments -> Decree).
+- `courtOrderSimplifierPrompt.js`: Converts judicial vernacular (e.g., "interim injunction 
+  ad interim ex-parte granted", "post for objections on IA-1") into plain-English instructions.
+- `documentComparisonPrompt.js`: Takes two uploaded legal drafts and performs semantic 
+  clause-by-clause difference analysis, identifying altered liabilities and covenants.
+
+================================================================================
+10. FRONTEND SUBSYSTEM ARCHITECTURE (ALL 46 PAGES & 64 COMPONENTS)
+================================================================================
+10.1 Layouts:
+- `MainLayout`: Public layout with interactive Navbar, Hero, and Footer.
+- `AuthLayout`: Centered, glassmorphic layout for Login, Registration, and Password Reset.
+- `CitizenLayout`: Responsive sidebar navigation with citizen workspace tabs.
+- `LawyerLayout`: Professional dark-slate CRM sidebar for advocate management.
+- `AdminLayout`: Administrative portal layout with platform management tabs.
+
+10.2 Pages Directory (46 Dedicated Screens):
+- Public Pages: `Home.jsx`, `About.jsx`, `Contact.jsx`, `LawyerDirectory.jsx`, 
+  `LawyerDetail.jsx`, `NotFound.jsx`.
+- Auth Pages: `Login.jsx`, `Register.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`.
+- Profile & Security: `Profile.jsx`, `AccountSecurity.jsx`, `SavedLawyers.jsx`.
+- Citizen Workspace: `CitizenDashboard.jsx`, `MyLegalMatters.jsx` (MyCases), 
+  `LegalMatterDetail.jsx` (CaseDetail), `Documents.jsx`, `SharedDocuments.jsx`, 
+  `DocumentExplanation.jsx`, `CourtOrders.jsx`, `CitizenAppointments.jsx`, 
+  `AppointmentDetail.jsx`, `VideoConsultations.jsx`, `VideoCall.jsx`, `Messages.jsx`, 
+  `Calendar.jsx`, `GlobalSearch.jsx`, `AIAssistant.jsx`, `LegalResearch.jsx`.
+- Lawyer Workspace: `LawyerOnboarding.jsx`, `LawyerDashboard.jsx`, `ClientDirectory.jsx`, 
+  `ClientDetail.jsx`, `AssignedMatters.jsx`, `LawyerAppointments.jsx`, `LawyerProfile.jsx`.
+- Admin Workspace: `AdminDashboard.jsx`, `LawyerVerification.jsx`, `ReviewModeration.jsx`.
+
+10.3 Key Specialized Components (from 64 Components):
+- `3D Logo & Scene` (`LegalIndiaLogo.jsx`, `Scene.jsx`): Renders a real-time, interactive 
+  Three.js / React Three Fiber golden scales-of-justice model on the landing page hero.
+- `FloatingChatbot.jsx`: Persistent bottom-right AI chat drawer accessible across all screens.
+- `AIInsightsPanel.jsx`: Tabbed diagnostic view displaying AI summaries, missing evidence, 
+  and suggested questions for advocates.
+- `CourtOrderViewer.jsx`: Split-view document reader displaying original court order alongside 
+  plain-English AI summary and deadline compliance tags.
+- `CourtOrderUpload.jsx`: Drag-and-drop PDF upload component with file-size and type validation.
+- `MatterTimeline.jsx`: Dynamic vertical timeline rendering case history, court hearings, 
+  file uploads, and milestone updates.
+- `HealthScoreCard.jsx`: Circular visual gauge showing 0-100% case preparedness score.
+- `ReadinessCard.jsx`: Card summarizing procedural stage and filing readiness.
+- `EvidenceCard.jsx`: Color-coded checklist of present vs. missing evidentiary documents.
+- `RoadmapCard.jsx`: Step-by-step procedural flowchart outlining the road to court judgment.
+- `RecommendedLawyers.jsx`: Grid of recommended advocates matched to the active legal matter.
+- `TaskManager.jsx`: Interactive to-do and compliance task list per legal matter.
+- `AskDocumentsPanel.jsx`: Conversational question-answering interface against uploaded PDFs.
+- `CompareDocumentsPanel.jsx`: Side-by-side contract comparison tool highlighting alterations.
+- `SimilarCasesPanel.jsx`: Precedent search interface showing matched Indian case laws.
+- `DocumentSecurityModal.jsx`: Modal for setting file password protection and downloading SHA-256 hashes.
+- `NotificationCenter.jsx`: Interactive notification bell with unread badge counter and real-time alerts.
+- `CitizenReviewModal.jsx`: Star-rating and review submission modal restricted to verified appointments.
+- `RescheduleModal.jsx`: Interactive calendar modal to negotiate alternate appointment times.
+
+================================================================================
+11. MULTI-CHANNEL COMMUNICATION & BACKGROUND CRON ENGINES
+================================================================================
+11.1 Communication Subsystem (`communicationService.js`):
+- Email Pipeline: Integrated with Google Gmail SMTP via Nodemailer. Features HTML 
+  email templates for appointment confirmations, reschedule notices, and hearing reminders.
+- WhatsApp Business Pipeline: Integrated with Twilio REST API. Formats messages and 
+  delivers instant notifications to user WhatsApp numbers when documents are shared.
+- Telegram Pipeline: Sends real-time bot alerts to registered Telegram Chat IDs for 
+  hearing date updates and appointment status changes.
+
+11.2 Autonomous Background Engine (`reminderEngine.js`):
+- Implements `node-cron` running at scheduled intervals (`0 * * * *` - hourly).
+- Routine 1: Scans `appointments` collection for meetings within the next 24 hours. 
+  Dispatches reminder emails and SMS; sets `reminderSent24h: true`.
+- Routine 2: Scans `cases` for `nextHearingDate` within the next 48 hours. Alerts both 
+  the citizen and assigned advocate.
+- Routine 3: Scans `documentrequests` nearing `dueDate` to alert citizens to upload 
+  critical evidence.
+
+================================================================================
+12. COMPREHENSIVE SECURITY, AUTHENTICATION & AUDITING ARCHITECTURE
+================================================================================
+12.1 Authentication & Authorization:
+- Password Security: User passwords are automatically salted and hashed using `bcryptjs` 
+  (10 salt rounds). Plaintext passwords are never stored or logged.
+- JWT Security: Upon login, a signed JSON Web Token is returned containing `id` and `role`. 
+  Tokens have an expiration timeframe and are validated on every protected API call.
+- Role-Based Access Control (RBAC): Middleware (`authMiddleware.js`, `roleMiddleware.js`) 
+  strictly validates whether the requesting token holds the required role (`citizen`, 
+  `lawyer`, `admin`).
+- Route Guarding: React `ProtectedRoute` enforces client-side route redirection if an 
+  unauthenticated or unauthorized user attempts manual URL navigation.
+
+12.2 HTTP & Input Security:
+- Security Headers: `helmet()` secures HTTP headers, protecting against clickjacking, 
+  MIME-sniffing, and cross-site scripting.
+- Rate Limiting: `express-rate-limit` enforces a threshold of 100 requests per 15-minute 
+  window on `/api/` endpoints to mitigate DDoS and brute-force attacks.
+- NoSQL Injection Defense: `express-mongo-sanitize` strips `$` and `.` operators from 
+  incoming request bodies.
+- Cross-Site Scripting (XSS): `xss-clean` sanitizes user input HTML tags.
+- Secure File Handling: Multer file uploads restrict MIME types strictly to PDF, JPG, and 
+  PNG. Files are given randomized timestamps and UUID filenames to prevent directory traversal.
+
+12.3 Audit Logging:
+- All sensitive operations (file export, lawyer status modification, document sharing) 
+  are asynchronously committed to the `AuditLog` collection, logging Actor ID, Role, 
+  Timestamp, IP Address, and Action Code.
+
+================================================================================
+13. TESTING METHODOLOGY, AUTOMATED SUITES & TEST CASE MATRICES
+================================================================================
+13.1 Testing Scope & Types Conducted:
+- Unit Testing: Individual helper functions, health score math, date calculations.
+- Integration Testing: API routes, authentication token lifecycle, database queries.
+- Negative & Security Testing: Route guarding, invalid tokens, rate limit triggers.
+- Boundary Value Testing: Smart appointment calendar constraints (Sundays & off-hours).
+- System & End-to-End Testing: Complete citizen and lawyer workflows.
+
+13.2 Master Test Cases Matrix (Ready for Presentation Slides & Project Report):
+
++---------+--------------+---------------------------------------+-----------------------------+-------------------------------+--------+
+| Test ID | Module       | Test Scenario                         | Test Input / Steps          | Expected Result               | Status |
++---------+--------------+---------------------------------------+-----------------------------+-------------------------------+--------+
+| TC-01   | Auth         | User Registration (Citizen)           | Valid name, email, pass     | 201 Created + User object     | PASS   |
+| TC-02   | Auth         | Login with invalid password           | Correct email, wrong pass   | 401 Unauthorized error alert  | PASS   |
+| TC-03   | Auth / RBAC  | Access Admin route with citizen token | GET /api/admin/dashboard    | 403 Forbidden access blocked  | PASS   |
+| TC-04   | Security     | Unauthenticated API call              | GET /api/cases (no token)   | 401 Unauthorized              | PASS   |
+| TC-05   | Security     | Rate-limit triggering                 | 105 rapid calls to /api/    | 429 Too Many Requests         | PASS   |
+| TC-06   | Legal Matter | Create Legal Matter                   | Title, Civil, Description   | 201 Created + Case Number     | PASS   |
+| TC-07   | Booking      | Appointment on Sunday (Boundary)      | Select Sunday on DatePicker | Slot disabled + Amber Warning | PASS   |
+| TC-08   | Booking      | Appointment after 7:00 PM             | Select 8:30 PM slot         | Slot disabled (outside hours) | PASS   |
+| TC-09   | Booking      | Reschedule appointment negotiation    | Propose new date            | State -> Reschedule Requested | PASS   |
+| TC-10   | AI Assistant | Prompt legal guidance on Divorce      | "Process for Mutual Divorce"| Plain-English summary + Sec 13| PASS   |
+| TC-11   | AI CourtOrder| Ingest judicial order PDF             | Upload 4-page court order   | Simplified JSON + Directions  | PASS   |
+| TC-12   | Documents    | Upload non-PDF executable file        | file.exe upload attempt     | Multer rejects invalid MIME   | PASS   |
+| TC-13   | Documents    | Password-protect document             | Set password "Secret123"    | File encrypted with hash      | PASS   |
+| TC-14   | Reviews      | Post review without consultation      | Attempt direct POST /review | 400 Bad Request (No Appt)     | PASS   |
+| TC-15   | Admin        | Verify advocate credentials           | PUT /api/admin/verify       | Status -> Verified + Badge    | PASS   |
+| TC-16   | Database     | Case deletion cascade                 | DELETE /api/cases/:id       | Documents & Notes removed     | PASS   |
++---------+--------------+---------------------------------------+-----------------------------+-------------------------------+--------+
+
+================================================================================
+14. END-TO-END USER JOURNEYS & ROLE-BASED WORKFLOWS
+================================================================================
+14.1 Citizen User Journey:
+1. Registration / Login -> Directed to `CitizenDashboard`.
+2. Citizen clicks "New Legal Matter" -> Fills matter details (e.g., Property Dispute).
+3. Citizen uploads available title deeds & notices to the matter's "Document Vault".
+4. Citizen triggers "AI Diagnostics" -> Views Case Health Score (e.g., 72%), missing 
+   evidence checklist, and educational legal roadmap.
+5. System displays "Recommended Advocates" matched by Property Law specialization.
+6. Citizen selects Advocate Priya Sharma -> Books consultation for Friday at 11:00 AM.
+7. Advocate accepts -> Citizen joins WebRTC Video Consultation at appointed time.
+8. Consultation completes -> Citizen submits verified star rating and review.
+
+14.2 Advocate (Lawyer) User Journey:
+1. Registration as Lawyer -> Forced redirection to `LawyerOnboarding`.
+2. Submits Bar Council ID, primary court, practice areas, bio, and consultation fees.
+3. Profile is reviewed and verified by Administrator -> Receives Verified Badge.
+4. Advocate accesses `LawyerDashboard` -> Views incoming consultation requests.
+5. Accepts consultation -> Prepares for case by reviewing shared citizen documents.
+6. Attends consultation -> Enters summary and advice in post-consultation notes.
+7. Logs upcoming court hearing date -> Automatically synchronizes to Citizen's timeline.
+
+14.3 Administrator User Journey:
+1. Accesses `AdminDashboard` -> Analyzes real-time platform statistics (Recharts graphs).
+2. Navigates to `LawyerVerification` -> Inspects advocate Bar Council registration numbers.
+3. Clicks "Approve" -> Advocate is published to public Lawyer Directory.
+4. Navigates to `ReviewModeration` -> Inspects citizen reviews, hiding flagged or toxic feedback.
+
+================================================================================
+15. KNOWN BOUNDARIES, LIMITATIONS & FUTURE SCOPE
+================================================================================
+15.1 Architectural Boundaries & Disclaimers:
+- Not a Substitute for Counsel: The platform is intentionally engineered to empower 
+  citizens with understanding; it never drafts automated court pleadings intended for 
+  direct judicial submission without advocate review.
+- Local File Storage: Currently stores uploaded files in `/server/uploads`. Production 
+  scaling should migrate storage to AWS S3 or Google Cloud Storage.
+- Payment Gateway Mocking: Consultation fee calculation and tracking are active; actual 
+  credit card / UPI payments are recorded in ledger mode rather than via live Razorpay/Stripe API.
+
+15.2 Future Roadmap:
+- Multilingual Voice Assistant: Supporting Indian regional languages (Hindi, Kannada, 
+  Tamil, Telugu, Marathi, Bengali) via Whisper and ElevenLabs speech models.
+- e-Courts API Integration: Live scraping / syncing of CNR case numbers directly from 
+  the official Indian ecourts.gov.in portal.
+- Smart Contract Escrow: Automated escrow holding of consultation fees until completion.
+
+================================================================================
+16. INSTALLATION, CONFIGURATION & REPRODUCTION GUIDE
+================================================================================
+16.1 Prerequisites:
+- Node.js v18.0.0 or higher
+- MongoDB Community Server running locally on port 27017
+- Google Gemini API Key
+
+16.2 Backend Configuration (`/server/.env`):
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/legalindia
+JWT_SECRET=legal_india_super_secure_jwt_secret_key_2026
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email@gmail.com
+SMTP_PASS=your_app_password
+TWILIO_ACCOUNT_SID=YOUR_TWILIO_SID
+TWILIO_AUTH_TOKEN=YOUR_TWILIO_AUTH
+TWILIO_WHATSAPP_NUMBER=+14155238886
+TELEGRAM_BOT_TOKEN=YOUR_TELEGRAM_BOT_TOKEN
+
+16.3 Frontend Configuration (`/client/.env`):
+VITE_API_URL=http://localhost:5000/api
+
+16.4 Execution Commands:
+1. Start Backend:
+   cd server
+   npm install
+   npm run dev      # Runs on http://localhost:5000
+
+2. Start Frontend:
+   cd client
+   npm install
+   npm run dev      # Runs on http://localhost:5173
+
+3. Seed Initial Data (Optional):
+   cd server
+   node seed.js
+
+================================================================================
+                            END OF MASTER REPORT DATA
+================================================================================

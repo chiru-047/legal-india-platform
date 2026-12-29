@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
@@ -8,6 +9,7 @@ import './FloatingChatbot.css';
 
 const FloatingChatbot = () => {
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -84,7 +86,8 @@ const FloatingChatbot = () => {
     }
   };
 
-  if (!isAuthenticated) return null;
+  // Do not show the floating chatbot on the actual human messaging page or if unauthenticated
+  if (!isAuthenticated || location.pathname.includes('/messages')) return null;
 
   return (
     <div className="floating-chatbot-container">

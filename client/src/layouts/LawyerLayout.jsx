@@ -21,6 +21,8 @@ const LawyerLayout = () => {
     { path: '', label: 'Dashboard', exact: true },
     { path: '/calendar', label: 'Calendar', exact: false },
     { path: '/appointments', label: 'Consultations', exact: false },
+    { path: '/video-consultations', label: 'Video Consultations', exact: false },
+    { path: '/messages', label: 'Messages', exact: false },
     { path: '/clients', label: 'My Clients', exact: false },
     { path: '/matters', label: 'Assigned Matters', exact: false },
     { path: '/shared-documents', label: 'Shared Documents', exact: false },

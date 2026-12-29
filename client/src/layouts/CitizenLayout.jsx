@@ -12,6 +12,8 @@ const CitizenLayout = () => {
     { path: '/calendar', label: 'Calendar', exact: false },
     { path: '/legal-matters', label: 'My Legal Matters', exact: false },
     { path: '/appointments', label: 'Consultations', exact: false },
+    { path: '/video-consultations', label: 'Video Consultations', exact: false },
+    { path: '/messages', label: 'Messages', exact: false },
     { 
       label: 'AI Legal Intelligence', 
       subLinks: [
